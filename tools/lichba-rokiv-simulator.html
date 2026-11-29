@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лічба років в історії — симулятор для 6 класу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#3b2a18;
+    --ink-soft:#5a4530;
+    --seal:#8a2f2a;
+    --seal-dark:#6e2521;
+    --gold:#a3792f;
+    --ok:#4c5d2c;
+    --bad:#8a2f2a;
+    --paper-line: rgba(90,60,25,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;min-height:100%;}
+  body{
+    font-family:'EB Garamond', Georgia, serif;
+    color:var(--ink);
+    --base:#EDE3C6;
+    background-color:var(--base);
+    transition:background-color 1.1s ease;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body.lvl-0{--base:#EDE3C6;}
+  body.lvl-1{--base:#F1E7C9;}
+  body.lvl-2{--base:#E7D6A2;}
+  body.lvl-3{--base:#DCC088;}
+  body.lvl-4{--base:#CBA669;}
+  body.lvl-done{--base:#E2CC98;}
+
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(ellipse 60% 45% at 15% 20%, rgba(101,67,33,0.14), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 85% 15%, rgba(101,67,33,0.10), transparent 55%),
+      radial-gradient(ellipse 70% 55% at 80% 85%, rgba(90,58,20,0.16), transparent 60%),
+      radial-gradient(ellipse 65% 50% at 10% 90%, rgba(90,58,20,0.13), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(110,80,40,0.035) 0px, rgba(110,80,40,0.035) 1.5px, transparent 1.5px, transparent 5px),
+      repeating-linear-gradient(25deg, rgba(110,80,40,0.025) 0px, rgba(110,80,40,0.025) 1px, transparent 1px, transparent 7px);
+    mix-blend-mode:multiply;
+    opacity:0.85;
+    pointer-events:none;
+    z-index:0;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    box-shadow: inset 0 0 60px rgba(60,38,15,0.25), inset 0 0 160px rgba(50,30,10,0.35);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .wrap{
+    position:relative;z-index:2;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:36px 18px 60px;
+  }
+
+  .sheet{
+    width:100%;
+    max-width:740px;
+    background:linear-gradient(180deg,#faf4e2,#f3e8ca 60%,#efe1bf);
+    border:1px solid rgba(90,58,20,0.35);
+    box-shadow:
+      0 2px 0 rgba(255,255,255,0.5) inset,
+      0 30px 60px -20px rgba(40,25,8,0.45),
+      0 6px 18px rgba(40,25,8,0.25);
+    padding:38px 40px 34px;
+    position:relative;
+    clip-path: polygon(
+      0.6% 2%, 4% 0%, 12% 1.2%, 22% 0.2%, 33% 1%, 45% 0.1%, 58% 0.9%, 71% 0.1%, 84% 1%, 93% 0.2%, 99.2% 1.6%,
+      100% 8%, 99.3% 20%, 100% 33%, 99.4% 46%, 100% 59%, 99.3% 72%, 100% 85%, 99.4% 95%,
+      96% 99%, 88% 99.6%, 76% 98.8%, 64% 99.6%, 52% 99%, 40% 99.7%, 28% 99%, 16% 99.6%, 6% 98.8%,
+      0.3% 96%, 1% 84%, 0.2% 71%, 0.9% 58%, 0.1% 45%, 0.8% 32%, 0% 19%, 0.7% 9%
+    );
+  }
+  @media (max-width:600px){
+    .sheet{padding:26px 20px 24px;}
+  }
+
+  .crest{
+    width:64px;height:64px;margin:0 auto 6px;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-weight:800;
+    text-align:center;
+    font-size:clamp(24px,4.4vw,34px);
+    margin:0 0 2px;
+    color:var(--ink);
+    letter-spacing:0.3px;
+  }
+  .subtitle{
+    text-align:center;
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:17px;
+    margin:0 0 20px;
+  }
+  .divider{
+    width:180px;height:10px;margin:0 auto 24px;
+    background: radial-gradient(circle, var(--gold) 0 2px, transparent 2.2px) repeat-x;
+    background-size:16px 10px;
+    opacity:0.7;
+  }
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+    font-style:italic;
+  }
+  .field input[type=text], .field select{
+    width:100%;
+    font-family:'EB Garamond', serif;
+    font-size:19px;
+    padding:10px 12px;
+    background:#fbf6e8;
+    border:1px solid rgba(90,58,20,0.4);
+    border-radius:3px;
+    color:var(--ink);
+  }
+  .field input[type=text]:focus, .field select:focus{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+  }
+  .error-text{color:var(--bad);font-size:14px;margin-top:6px;min-height:18px;font-style:italic;}
+
+  .btn{
+    font-family:'EB Garamond', serif;
+    font-weight:600;
+    font-size:19px;
+    letter-spacing:0.3px;
+    color:#f4ead0;
+    background:linear-gradient(180deg,var(--seal),var(--seal-dark));
+    border:1px solid rgba(0,0,0,0.25);
+    padding:11px 26px;
+    border-radius:3px;
+    cursor:pointer;
+    display:inline-block;
+    box-shadow:0 2px 0 rgba(0,0,0,0.15), 0 6px 14px -6px rgba(90,30,20,0.6);
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,0.15),0 10px 18px -6px rgba(90,30,20,0.6);}
+  .btn:active{transform:translateY(0);}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn.secondary{
+    background:transparent;
+    color:var(--seal-dark);
+    border:1px solid var(--seal-dark);
+    box-shadow:none;
+  }
+  .btn.secondary:hover{background:rgba(138,47,42,0.08);}
+  .btn-row{display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap;}
+
+  .hidden{display:none !important;}
+
+  .info-block{
+    background:rgba(163,121,47,0.12);
+    border:1px solid rgba(163,121,47,0.5);
+    border-left:4px solid var(--gold);
+    padding:14px 18px;
+    border-radius:2px;
+    font-size:17px;
+    line-height:1.5;
+    margin-bottom:18px;
+  }
+  .rule-box{
+    background:rgba(138,47,42,0.08);
+    border:1px solid rgba(138,47,42,0.4);
+    border-left:4px solid var(--seal);
+    padding:18px 20px;
+    border-radius:2px;
+    margin-bottom:20px;
+  }
+  .rule-box .formula{
+    font-family:'Playfair Display',serif;
+    font-size:26px;
+    text-align:center;
+    color:var(--seal-dark);
+    margin:10px 0 4px;
+    font-weight:700;
+  }
+  .rule-box .example{
+    font-size:16px;
+    color:var(--ink-soft);
+    font-style:italic;
+    margin-top:8px;
+  }
+
+  .level-header{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:6px;flex-wrap:wrap;gap:6px;
+  }
+  .level-header .lvl-name{
+    font-family:'Playfair Display',serif;
+    font-weight:700;font-size:20px;color:var(--ink);
+  }
+  .level-header .q-count{
+    font-style:italic;color:var(--ink-soft);font-size:16px;
+  }
+
+  .progress-dots{
+    display:flex;gap:5px;margin:8px 0 24px;flex-wrap:wrap;
+  }
+  .dot{
+    width:16px;height:16px;border-radius:50%;
+    border:1.5px solid rgba(90,58,20,0.45);
+    background:transparent;
+  }
+  .dot.done-correct{background:var(--ok);border-color:var(--ok);}
+  .dot.done-wrong{background:var(--bad);border-color:var(--bad);}
+  .dot.current{border-color:var(--gold);box-shadow:0 0 0 3px rgba(163,121,47,0.25);}
+
+  .question-text{
+    font-size:21px;
+    line-height:1.5;
+    margin:6px 0 20px;
+  }
+  .question-text b{color:var(--seal-dark);}
+
+  .options{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px;
+  }
+  @media (max-width:520px){.options{grid-template-columns:1fr;}}
+  .opt-btn{
+    font-family:'EB Garamond',serif;
+    font-size:18px;
+    text-align:left;
+    padding:12px 16px;
+    background:#fbf6e8;
+    border:1.5px solid rgba(90,58,20,0.4);
+    border-radius:3px;
+    cursor:pointer;
+    color:var(--ink);
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .opt-btn:hover:not(:disabled){background:rgba(163,121,47,0.15);border-color:var(--gold);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.correct{background:rgba(76,93,44,0.22);border-color:var(--ok);color:var(--ok);font-weight:600;}
+  .opt-btn.wrong{background:rgba(138,47,42,0.18);border-color:var(--bad);color:var(--bad);font-weight:600;}
+
+  .numeric-row{display:flex;gap:12px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+  .numeric-row input[type=number]{
+    font-family:'EB Garamond',serif;
+    font-size:22px;
+    width:140px;
+    padding:9px 12px;
+    background:#fbf6e8;
+    border:1.5px solid rgba(90,58,20,0.4);
+    border-radius:3px;
+    color:var(--ink);
+  }
+  .numeric-row .unit{font-style:italic;color:var(--ink-soft);font-size:17px;}
+
+  .feedback{
+    margin-top:16px;padding:12px 16px;border-radius:2px;font-size:17px;line-height:1.5;
+  }
+  .feedback.ok{background:rgba(76,93,44,0.15);border-left:4px solid var(--ok);color:var(--ok);}
+  .feedback.bad{background:rgba(138,47,42,0.13);border-left:4px solid var(--bad);color:var(--bad);}
+
+  table.results{
+    width:100%;border-collapse:collapse;margin:18px 0;font-size:18px;
+  }
+  table.results th, table.results td{
+    text-align:left;padding:9px 10px;border-bottom:1px solid rgba(90,58,20,0.25);
+  }
+  table.results th{font-style:italic;color:var(--ink-soft);font-weight:500;}
+  .overall-score{
+    text-align:center;margin:22px 0 10px;
+  }
+  .overall-score .num{
+    font-family:'Playfair Display',serif;font-weight:900;
+    font-size:56px;color:var(--seal-dark);line-height:1;
+  }
+  .overall-score .lbl{font-style:italic;color:var(--ink-soft);font-size:16px;margin-top:4px;}
+
+  .meta-line{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    font-size:16px;color:var(--ink-soft);font-style:italic;
+    border-top:1px dashed rgba(90,58,20,0.35);
+    padding-top:12px;margin-top:6px;
+  }
+
+  .blocked-box{
+    text-align:center;padding:10px 0;
+  }
+  .footer-note{
+    text-align:center;font-size:13px;color:var(--ink-soft);opacity:0.75;margin-top:26px;font-style:italic;
+  }
+
+  /* ===== Кнопка повернення ===== */
+  .back-btn{
+    position:absolute;top:12px;left:12px;z-index:5;
+    display:inline-flex;align-items:center;
+    min-height:44px;padding:0 16px;
+    font-family:'EB Garamond',serif;font-weight:600;font-size:17px;
+    color:var(--seal-dark);text-decoration:none;
+    background:rgba(250,244,226,0.92);
+    border:1px solid rgba(90,58,20,0.45);border-radius:3px;
+    box-shadow:0 2px 6px rgba(40,25,8,0.25);
+  }
+  .back-btn:hover{background:#faf4e2;border-color:var(--seal);}
+  .wrap{padding-top:68px;}
+
+  /* ===== Зручність дотику (мінімум 44px) ===== */
+  .btn,.opt-btn{min-height:44px;}
+  .field input[type=text],.field select,.numeric-row input[type=number]{min-height:44px;}
+  .sheet,.sheet *{max-width:100%;}
+  .question-text,.opt-btn,.feedback,.info-block,.rule-box{overflow-wrap:anywhere;}
+  html,body{overflow-x:hidden;}
+
+  /* ===== Адаптивність до 600px: одна колонка ===== */
+  @media (max-width:600px){
+    .wrap{padding:68px 10px 40px;}
+    .sheet{padding:22px 16px 22px;}
+    .options{grid-template-columns:1fr;}
+    .opt-btn{width:100%;font-size:18px;padding:12px 14px;}
+    .btn-row{flex-direction:column;align-items:stretch;}
+    .btn-row .btn{width:100%;}
+    .numeric-row{flex-direction:column;align-items:stretch;}
+    .numeric-row input[type=number]{width:100%;}
+    .numeric-row .btn{width:100%;}
+    .question-text{font-size:19px;}
+    .level-header{flex-direction:column;align-items:flex-start;}
+    .dot{width:14px;height:14px;}
+    .overall-score .num{font-size:46px;}
+    .meta-line{flex-direction:column;}
+    .rule-box .formula{font-size:22px;}
+    table.results,table.results tbody,table.results tr,table.results td{display:block;width:100%;}
+    table.results thead{display:none;}
+    table.results tr{border:1px solid rgba(90,58,20,0.3);border-radius:3px;margin-bottom:10px;padding:6px 10px;background:rgba(255,255,255,0.25);}
+    table.results td{border-bottom:none;padding:5px 0;display:flex;justify-content:space-between;gap:12px;}
+    table.results td::before{content:attr(data-label);font-style:italic;color:var(--ink-soft);}
+  }
+
+  /* ===== Підпис автора ===== */
+  .author-credit{
+    position:relative;z-index:2;
+    text-align:center;
+    font-size:13px;font-style:italic;
+    color:var(--ink-soft);opacity:0.7;
+    padding:0 12px 18px;
+  }
+</style>
+</head>
+<body class="lvl-0">
+<a href="../index.html" class="back-btn">← На головну</a>
+<div class="wrap">
+  <div class="sheet">
+
+    <div class="crest" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="none" stroke="#8a2f2a" stroke-width="2" opacity="0.75"/>
+        <circle cx="32" cy="32" r="24" fill="none" stroke="#a3792f" stroke-width="1.2" opacity="0.6"/>
+        <text x="32" y="41" text-anchor="middle" font-family="Playfair Display, serif" font-size="22" font-weight="800" fill="#8a2f2a">VI</text>
+      </svg>
+    </div>
+    <h1 class="title">Лічба років в історії</h1>
+    <p class="subtitle">Симулятор перевірки знань · 6 клас</p>
+    <div class="divider"></div>
+
+    <!-- ===================== РЕЄСТРАЦІЯ ===================== -->
+    <div id="screen-register">
+      <div class="info-block">
+        Симулятор складається з чотирьох рівнів: <b>римські цифри</b>, <b>століття</b>, <b>задачі в межах однієї ери</b> та <b>задачі на межі ер</b>. У кожному рівні — 11 завдань, обраних навмання з великої бази. Пройти симулятор можна не більше <b>двох разів на добу</b>.
+      </div>
+
+      <div class="field">
+        <label for="inpName">Прізвище та ім'я</label>
+        <input type="text" id="inpName" placeholder="напр., Коваленко Тарас" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="inpSchool">Школа</label>
+        <input type="text" id="inpSchool" placeholder="напр., Зеленогірська ЗОШ №1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="inpClass">Клас</label>
+        <select id="inpClass">
+          <option value="">— оберіть клас —</option>
+          <option value="6">6</option>
+          <option value="6-а">6-а</option>
+          <option value="6-б">6-б</option>
+          <option value="6-г">6-г</option>
+          <option value="6-д">6-д</option>
+        </select>
+      </div>
+      <div class="error-text" id="regError"></div>
+      <div id="attemptsInfo" class="info-block hidden"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnStart">Почати проходження</button>
+      </div>
+
+      <div id="blockedBox" class="blocked-box hidden">
+        <p style="font-size:18px;">Ви вже використали обидві спроби на сьогодні для цих даних.<br>Спробуйте, будь ласка, завтра.</p>
+      </div>
+    </div>
+
+    <!-- ===================== ІНТРО РІВНЯ ===================== -->
+    <div id="screen-level-intro" class="hidden">
+      <div id="levelIntroContent"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnLevelBegin">Почати рівень</button>
+      </div>
+    </div>
+
+    <!-- ===================== ГРА (ПИТАННЯ) ===================== -->
+    <div id="screen-game" class="hidden">
+      <div class="level-header">
+        <span class="lvl-name" id="gameLevelName"></span>
+        <span class="q-count" id="gameQCount"></span>
+      </div>
+      <div class="progress-dots" id="progressDots"></div>
+
+      <div class="question-text" id="questionText"></div>
+
+      <div id="mcOptions" class="options hidden"></div>
+
+      <div id="numInputRow" class="numeric-row hidden">
+        <input type="number" id="numAnswer" placeholder="?">
+        <span class="unit">рік(-и/-ів)</span>
+        <button class="btn" id="btnCheckNum">Перевірити</button>
+      </div>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+
+      <div class="btn-row">
+        <button class="btn hidden" id="btnNext">Далі</button>
+      </div>
+    </div>
+
+    <!-- ===================== МІЖ РІВНЯМИ ===================== -->
+    <div id="screen-level-done" class="hidden">
+      <div id="levelDoneContent"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnGoNextLevel">Перейти до наступного рівня</button>
+      </div>
+    </div>
+
+    <!-- ===================== ФІНАЛЬНІ РЕЗУЛЬТАТИ ===================== -->
+    <div id="screen-final" class="hidden">
+      <h2 style="font-family:'Playfair Display',serif;text-align:center;margin-top:0;" id="finalName"></h2>
+      <div class="overall-score">
+        <div class="num" id="finalOverall">0%</div>
+        <div class="lbl">загальний результат (середній за 4 рівні)</div>
+      </div>
+      <table class="results">
+        <thead><tr><th>Рівень</th><th>Тема</th><th>Результат</th><th>%</th></tr></thead>
+        <tbody id="finalTableBody"></tbody>
+      </table>
+      <div class="meta-line">
+        <span id="finalTime"></span>
+        <span id="finalAttempt"></span>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="btnRestart">Повернутися до реєстрації</button>
+      </div>
+    </div>
+
+    <div class="footer-note">Тема: «Лічба років в історії» · Історія України, всесвітня історія · 6 клас</div>
+  </div>
+</div>
+<div class="author-credit">Автор: Володимир Неумитий+Claude</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ ДОПОМІЖНІ ФУНКЦІЇ ============ */
+  function toRoman(num){
+    const vals=[[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+    let res="",n=num;
+    for(const [v,s] of vals){ while(n>=v){res+=s;n-=v;} }
+    return res;
+  }
+  function shuffle(arr){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function pickN(pool,n){ return shuffle(pool).slice(0,n); }
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function uniquePush(arr,val){ if(arr.indexOf(val)===-1) arr.push(val); return arr; }
+
+  /* ============ БАЗА ІСТОРИЧНИХ ПОДІЙ ============ */
+  const bcEvents=[
+    {y:3000,name:"виникнення держави в Стародавньому Єгипті"},
+    {y:2600,name:"спорудження піраміди Хеопса"},
+    {y:1792,name:"початок правління Хаммурапі у Вавилоні"},
+    {y:1250,name:"умовна дата Троянської війни"},
+    {y:776,name:"перші Олімпійські ігри в Греції"},
+    {y:753,name:"заснування міста Рима"},
+    {y:621,name:"закони Дракона в Афінах"},
+    {y:594,name:"реформи Солона в Афінах"},
+    {y:550,name:"утворення Перської держави Кіром Великим"},
+    {y:509,name:"встановлення республіки в Римі"},
+    {y:490,name:"Марафонська битва"},
+    {y:480,name:"битва при Фермопілах"},
+    {y:431,name:"початок Пелопоннеської війни"},
+    {y:399,name:"смерть Сократа"},
+    {y:336,name:"початок правління Александра Македонського"},
+    {y:334,name:"похід Александра Македонського в Азію"},
+    {y:323,name:"смерть Александра Македонського"},
+    {y:264,name:"початок Першої Пунічної війни"},
+    {y:218,name:"похід Ганнібала через Альпи"},
+    {y:202,name:"битва при Замі, завершення Другої Пунічної війни"},
+    {y:146,name:"зруйнування Карфагена Римом"},
+    {y:73,name:"повстання Спартака"},
+    {y:58,name:"початок Галльських воєн Юлія Цезаря"},
+    {y:49,name:"перехід Юлієм Цезарем річки Рубікон"},
+    {y:44,name:"вбивство Юлія Цезаря"},
+    {y:27,name:"Октавіан Август стає першим імператором Риму"}
+  ];
+  const adEvents=[
+    {y:79,name:"виверження Везувію і загибель Помпей"},
+    {y:105,name:"винайдення паперу в Китаї"},
+    {y:122,name:"будівництво валу Адріана в Британії"},
+    {y:395,name:"поділ Римської імперії на Західну і Східну"},
+    {y:410,name:"захоплення Рима вестготами"},
+    {y:476,name:"падіння Західної Римської імперії"},
+    {y:482,name:"легендарне заснування Києва"},
+    {y:800,name:"коронація Карла Великого"},
+    {y:862,name:"літописне покликання варягів"},
+    {y:882,name:"об'єднання Києва і Новгорода князем Олегом"},
+    {y:907,name:"похід князя Олега на Царгород"},
+    {y:911,name:"договір князя Олега з Візантією"},
+    {y:941,name:"похід князя Ігоря на Царгород"},
+    {y:957,name:"подорож княгині Ольги до Константинополя"},
+    {y:968,name:"похід князя Святослава на Балкани"},
+    {y:980,name:"початок князювання Володимира Великого"},
+    {y:988,name:"хрещення Київської Русі"},
+    {y:1019,name:"початок князювання Ярослава Мудрого"},
+    {y:1054,name:"розкол християнської церкви"},
+    {y:1097,name:"Любецький з'їзд князів"},
+    {y:1147,name:"перша літописна згадка про Москву"},
+    {y:1187,name:"перша згадка назви «Україна» в літописі"},
+    {y:1199,name:"утворення Галицько-Волинського князівства"},
+    {y:1240,name:"захоплення Києва монгольським військом"},
+    {y:1362,name:"битва на Синіх Водах"},
+    {y:1385,name:"Кревська унія"},
+    {y:1453,name:"падіння Константинополя"},
+    {y:1492,name:"відкриття Америки Христофором Колумбом"},
+    {y:1569,name:"Люблінська унія"},
+    {y:1648,name:"початок національно-визвольної війни під проводом Богдана Хмельницького"},
+    {y:1654,name:"Переяславська рада"}
+  ];
+
+  /* ============ РІВЕНЬ 1: РИМСЬКІ ЦИФРИ (1..30) ============ */
+  function buildLevel1Pool(){
+    const pool=[];
+    for(let n=1;n<=30;n++){
+      // арабське -> римське
+      let wrongNums=[];
+      while(wrongNums.length<3){
+        const r=randInt(1,30);
+        if(r!==n) uniquePush(wrongNums,r);
+      }
+      let opts=shuffle([n,...wrongNums]).map(x=>toRoman(x));
+      pool.push({
+        level:1, type:"mc",
+        prompt:"Яким римським числом позначають число <b>"+n+"</b>?",
+        options:opts,
+        correct: toRoman(n)
+      });
+      // римське -> арабське
+      wrongNums=[];
+      while(wrongNums.length<3){
+        const r=randInt(1,30);
+        if(r!==n) uniquePush(wrongNums,r);
+      }
+      opts=shuffle([n,...wrongNums]).map(x=>String(x));
+      pool.push({
+        level:1, type:"mc",
+        prompt:"Яке число позначає римський запис <b>"+toRoman(n)+"</b>?",
+        options:opts,
+        correct: String(n)
+      });
+    }
+    return pool; // 60 завдань
+  }
+
+  /* ============ РІВЕНЬ 2: ДАТА -> СТОЛІТТЯ ============ */
+  function centuryOf(year){ return Math.ceil(year/100); }
+  function centuryLabel(year, isBC){
+    return toRoman(centuryOf(year)) + " ст. " + (isBC ? "до н.е." : "н.е.");
+  }
+  function buildLevel2Pool(){
+    const pool=[];
+    const all=[...bcEvents.map(e=>({...e,bc:true})), ...adEvents.map(e=>({...e,bc:false}))];
+    all.forEach(e=>{
+      const correctC=centuryOf(e.y);
+      const correctLabel=centuryLabel(e.y,e.bc);
+      let wrongCs=[];
+      const deltas=shuffle([-2,-1,1,2,3,-3]);
+      for(const d of deltas){
+        const c=correctC+d;
+        if(c>=1 && c<=32 && wrongCs.indexOf(c)===-1) wrongCs.push(c);
+        if(wrongCs.length>=3) break;
+      }
+      const opts=shuffle([correctC,...wrongCs]).map(c=>toRoman(c)+" ст. "+(e.bc?"до н.е.":"н.е."));
+      pool.push({
+        level:2, type:"mc",
+        prompt:"До якого століття належить "+e.y+" рік "+(e.bc?"до н.е.":"н.е.")+" ("+e.name+")?",
+        options:opts,
+        correct: correctLabel
+      });
+    });
+    return pool; // 56 завдань
+  }
+
+  /* ============ РІВЕНЬ 3: ОДНА ЕРА ============ */
+  function buildEraPairs(list, isBC, howMany){
+    const pairs=[];
+    for(let i=0;i<list.length;i++){
+      for(let j=i+1;j<list.length;j++){
+        pairs.push([list[i],list[j]]);
+      }
+    }
+    const chosen=pickN(pairs, howMany);
+    return chosen.map(([a,b])=>{
+      const diff=Math.abs(a.y-b.y);
+      const era=isBC?"до н.е.":"н.е.";
+      return {
+        level:3, type:"num",
+        prompt:"Подія «"+cap(a.name)+"» відбулася "+a.y+" року "+era+", а подія «"+b.name+"» — "+b.y+" року "+era+". Скільки років минуло між цими подіями?",
+        correct: diff
+      };
+    });
+  }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function buildLevel3Pool(){
+    const bcPairs=buildEraPairs(bcEvents,true,24);
+    const adPairs=buildEraPairs(adEvents,false,24);
+    return [...bcPairs,...adPairs]; // 48 завдань
+  }
+
+  /* ============ РІВЕНЬ 4: РІЗНІ ЕРИ (A + B - 1) ============ */
+  function buildLevel4Pool(){
+    const combos=[];
+    for(const a of bcEvents){
+      for(const b of adEvents){
+        combos.push([a,b]);
+      }
+    }
+    const chosen=pickN(combos,48);
+    return chosen.map(([a,b])=>{
+      const correct=a.y+b.y-1;
+      return {
+        level:4, type:"num",
+        prompt:"Подія «"+cap(a.name)+"» відбулася "+a.y+" року до н.е., а подія «"+b.name+"» — "+b.y+" року н.е. Скільки років минуло між цими подіями?",
+        correct: correct
+      };
+    });
+  }
+
+  /* ============ СТАН ЗАСТОСУНКУ ============ */
+  const LEVEL_META={
+    1:{name:"Рівень 1. Римські цифри", short:"Римські цифри"},
+    2:{name:"Рівень 2. Дата і століття", short:"Дата → століття"},
+    3:{name:"Рівень 3. Задачі в межах однієї ери", short:"Одна ера"},
+    4:{name:"Рівень 4. Задачі на межі ер", short:"Межа ер (до н.е. / н.е.)"}
+  };
+
+  const pools={
+    1: buildLevel1Pool(),
+    2: buildLevel2Pool(),
+    3: buildLevel3Pool(),
+    4: buildLevel4Pool()
+  };
+
+  let state=null;
+
+  const STORAGE_KEY="lichbaRokiv_attempts_v1";
+
+  function todayStr(){
+    const d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function studentKey(name,school,cls){
+    return (name.trim().toLowerCase()+"|"+school.trim().toLowerCase()+"|"+cls).replace(/\s+/g," ");
+  }
+  function readAttempts(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}; }
+    catch(e){ return {}; }
+  }
+  function writeAttempts(obj){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  }
+  function getTodayCount(key){
+    const data=readAttempts();
+    const rec=data[key];
+    if(!rec || rec.date!==todayStr()) return 0;
+    return rec.count;
+  }
+  function incrementAttempt(key){
+    const data=readAttempts();
+    const rec=data[key];
+    let count=1;
+    if(rec && rec.date===todayStr()) count=rec.count+1;
+    data[key]={date:todayStr(), count:count};
+    writeAttempts(data);
+    return count;
+  }
+
+  /* ============ DOM ============ */
+  const $=(id)=>document.getElementById(id);
+  const screens={
+    register: $("screen-register"),
+    levelIntro: $("screen-level-intro"),
+    game: $("screen-game"),
+    levelDone: $("screen-level-done"),
+    final: $("screen-final")
+  };
+  function showScreen(name){
+    Object.values(screens).forEach(s=>s.classList.add("hidden"));
+    screens[name].classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  /* ---- Реєстрація ---- */
+  function checkAttemptsDisplay(){
+    const name=$("inpName").value, school=$("inpSchool").value, cls=$("inpClass").value;
+    const box=$("attemptsInfo");
+    if(name.trim() && school.trim() && cls){
+      const key=studentKey(name,school,cls);
+      const used=getTodayCount(key);
+      const left=Math.max(0,2-used);
+      box.classList.remove("hidden");
+      if(left>0){
+        box.textContent="Сьогодні для цих даних доступно спроб: "+left+" із 2.";
+        $("btnStart").disabled=false;
+      } else {
+        box.textContent="На сьогодні обидві спроби для цих даних вже використано. Спробуйте завтра.";
+        $("btnStart").disabled=true;
+      }
+    } else {
+      box.classList.add("hidden");
+      $("btnStart").disabled=false;
+    }
+  }
+  ["inpName","inpSchool","inpClass"].forEach(id=>{
+    $(id).addEventListener("input", checkAttemptsDisplay);
+    $(id).addEventListener("change", checkAttemptsDisplay);
+  });
+
+  $("btnStart").addEventListener("click", function(){
+    const name=$("inpName").value.trim();
+    const school=$("inpSchool").value.trim();
+    const cls=$("inpClass").value;
+    const err=$("regError");
+    err.textContent="";
+    if(!name){ err.textContent="Будь ласка, вкажіть прізвище та ім'я."; return; }
+    if(!school){ err.textContent="Будь ласка, вкажіть назву школи."; return; }
+    if(!cls){ err.textContent="Будь ласка, оберіть клас."; return; }
+
+    const key=studentKey(name,school,cls);
+    const used=getTodayCount(key);
+    if(used>=2){
+      $("blockedBox").classList.remove("hidden");
+      err.textContent="Ліміт спроб на сьогодні вичерпано.";
+      return;
+    }
+    const attemptNumber=incrementAttempt(key);
+
+    state={
+      student:{name,school,cls},
+      attemptNumber:attemptNumber,
+      startTime:Date.now(),
+      level:0,
+      levelQuestions:{},
+      levelScore:{1:0,2:0,3:0,4:0},
+      qIndex:0
+    };
+    startLevel(1);
+  });
+
+  /* ---- Логіка рівня ---- */
+  function levelIntroHtml(lvl){
+    if(lvl===1){
+      return '<div class="level-header"><span class="lvl-name">'+LEVEL_META[1].name+'</span></div>'+
+        '<div class="info-block">Оберіть, яке римське число відповідає арабському, або навпаки. Числа в межах від 1 до 30. У рівні — 11 завдань.</div>';
+    }
+    if(lvl===2){
+      return '<div class="level-header"><span class="lvl-name">'+LEVEL_META[2].name+'</span></div>'+
+        '<div class="info-block">Визначте, до якого століття належить вказаний рік. Пам\'ятайте: дати можуть бути як <b>до нашої ери</b>, так і <b>нашої ери</b> — рахунок століть у цих випадках напрямлений у різні боки історичної шкали. У рівні — 11 завдань.</div>';
+    }
+    if(lvl===3){
+      return '<div class="level-header"><span class="lvl-name">'+LEVEL_META[3].name+'</span></div>'+
+        '<div class="info-block">Розв\'яжіть хронологічні задачі: обидві події рівня стосуються <b>однієї ери</b> (або обидві до н.е., або обидві н.е.). Кількість років між подіями — це різниця більшого і меншого чисел років. У рівні — 11 завдань.</div>';
+    }
+    if(lvl===4){
+      return '<div class="level-header"><span class="lvl-name">'+LEVEL_META[4].name+'</span></div>'+
+        '<div class="rule-box">'+
+          '<div>У цьому рівні одна подія відбулася <b>до нашої ери</b>, а друга — <b>нашої ери</b>. Щоб обчислити кількість років між ними, роки цих подій додають і віднімають 1:</div>'+
+          '<div class="formula">A + B − 1</div>'+
+          '<div class="example">Приклад: подія А — 44 рік до н.е., подія Б — 27 рік н.е.<br>Між ними минуло: 44 + 27 − 1 = <b>70</b> років.</div>'+
+        '</div>'+
+        '<div class="info-block">У рівні — 11 завдань.</div>';
+    }
+    return "";
+  }
+
+  function startLevel(lvl){
+    state.level=lvl;
+    state.qIndex=0;
+    state.levelScore[lvl]=0;
+    state.levelQuestions[lvl]=pickN(pools[lvl],11);
+    state.levelAnswered=[]; // records true/false per question for dots
+
+    document.body.className="lvl-"+lvl;
+    $("levelIntroContent").innerHTML=levelIntroHtml(lvl);
+    showScreen("levelIntro");
+  }
+
+  $("btnLevelBegin").addEventListener("click", function(){
+    showScreen("game");
+    renderQuestion();
+  });
+
+  function renderDots(){
+    const wrap=$("progressDots");
+    wrap.innerHTML="";
+    for(let i=0;i<11;i++){
+      const d=document.createElement("div");
+      d.className="dot";
+      if(i<state.levelAnswered.length){
+        d.className+= state.levelAnswered[i] ? " done-correct" : " done-wrong";
+      } else if(i===state.qIndex){
+        d.className+=" current";
+      }
+      wrap.appendChild(d);
+    }
+  }
+
+  function renderQuestion(){
+    const lvl=state.level;
+    const q=state.levelQuestions[lvl][state.qIndex];
+    $("gameLevelName").textContent=LEVEL_META[lvl].name;
+    $("gameQCount").textContent="Завдання "+(state.qIndex+1)+" із 11";
+    renderDots();
+    $("questionText").innerHTML=q.prompt;
+    $("feedbackBox").className="feedback hidden";
+    $("btnNext").classList.add("hidden");
+
+    if(q.type==="mc"){
+      $("numInputRow").classList.add("hidden");
+      const box=$("mcOptions");
+      box.classList.remove("hidden");
+      box.innerHTML="";
+      q.options.forEach(optText=>{
+        const b=document.createElement("button");
+        b.className="opt-btn";
+        b.textContent=optText;
+        b.addEventListener("click", function(){ answerMc(optText, q, box); });
+        box.appendChild(b);
+      });
+    } else {
+      $("mcOptions").classList.add("hidden");
+      $("mcOptions").innerHTML="";
+      $("numInputRow").classList.remove("hidden");
+      const inp=$("numAnswer");
+      inp.value="";
+      inp.disabled=false;
+      inp.focus();
+      $("btnCheckNum").disabled=false;
+    }
+  }
+
+  function answerMc(chosen, q, box){
+    const buttons=box.querySelectorAll(".opt-btn");
+    buttons.forEach(b=>{
+      b.disabled=true;
+      if(b.textContent===q.correct) b.classList.add("correct");
+      else if(b.textContent===chosen) b.classList.add("wrong");
+    });
+    const isCorrect = chosen===q.correct;
+    registerAnswer(isCorrect, q.correct);
+  }
+
+  function checkNumeric(){
+    const q=state.levelQuestions[state.level][state.qIndex];
+    const val=parseInt($("numAnswer").value,10);
+    $("numAnswer").disabled=true;
+    $("btnCheckNum").disabled=true;
+    const isCorrect = val===q.correct;
+    registerAnswer(isCorrect, String(q.correct)+" рік(-и/-ів)");
+  }
+  $("btnCheckNum").addEventListener("click", checkNumeric);
+  $("numAnswer").addEventListener("keydown", function(e){
+    if(e.key==="Enter" && !$("btnCheckNum").disabled) checkNumeric();
+  });
+
+  function registerAnswer(isCorrect, correctText){
+    state.levelAnswered.push(isCorrect);
+    if(isCorrect) state.levelScore[state.level]++;
+    renderDots();
+    const fb=$("feedbackBox");
+    fb.className="feedback "+(isCorrect?"ok":"bad");
+    fb.classList.remove("hidden");
+    fb.innerHTML = isCorrect
+      ? "Правильно!"
+      : "Неправильно. Правильна відповідь: <b>"+correctText+"</b>.";
+    $("btnNext").classList.remove("hidden");
+  }
+
+  $("btnNext").addEventListener("click", function(){
+    state.qIndex++;
+    if(state.qIndex<11){
+      renderQuestion();
+    } else {
+      finishLevel();
+    }
+  });
+
+  function finishLevel(){
+    const lvl=state.level;
+    const score=state.levelScore[lvl];
+    const pct=Math.round((score/11)*100);
+    if(lvl<4){
+      $("levelDoneContent").innerHTML=
+        '<h2 style="font-family:\'Playfair Display\',serif;text-align:center;">'+LEVEL_META[lvl].name+' завершено</h2>'+
+        '<div class="overall-score"><div class="num">'+score+'/11</div><div class="lbl">правильних відповідей ('+pct+'%)</div></div>';
+      showScreen("levelDone");
+    } else {
+      showFinalResults();
+    }
+  }
+
+  $("btnGoNextLevel").addEventListener("click", function(){
+    startLevel(state.level+1);
+  });
+
+  function formatTime(ms){
+    const totalSec=Math.round(ms/1000);
+    const m=Math.floor(totalSec/60);
+    const s=totalSec%60;
+    return m+" хв "+String(s).padStart(2,"0")+" с";
+  }
+
+  function showFinalResults(){
+    document.body.className="lvl-done";
+    const elapsed=Date.now()-state.startTime;
+    let sumPct=0;
+    const tbody=$("finalTableBody");
+    tbody.innerHTML="";
+    for(let l=1;l<=4;l++){
+      const score=state.levelScore[l];
+      const pct=Math.round((score/11)*100);
+      sumPct+=pct;
+      const tr=document.createElement("tr");
+      tr.innerHTML='<td data-label="Рівень">'+l+'</td><td data-label="Тема">'+LEVEL_META[l].short+'</td><td data-label="Результат">'+score+' / 11</td><td data-label="Відсоток">'+pct+'%</td>';
+      tbody.appendChild(tr);
+    }
+    const overall=Math.round(sumPct/4);
+    $("finalName").textContent=state.student.name;
+    $("finalOverall").textContent=overall+"%";
+    $("finalTime").textContent="Час проходження: "+formatTime(elapsed);
+    $("finalAttempt").textContent="Спроба "+state.attemptNumber+" із 2 сьогодні · "+state.student.school+", "+state.student.cls+" клас";
+    showScreen("final");
+  }
+
+  $("btnRestart").addEventListener("click", function(){
+    document.body.className="lvl-0";
+    $("regError").textContent="";
+    $("blockedBox").classList.add("hidden");
+    checkAttemptsDisplay();
+    showScreen("register");
+  });
+
+})();
+</script>
+</body>
+</html>
