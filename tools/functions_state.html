@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Функції держави у статтях Конституції України</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#F3ECE5; --bg-2:#EADBC8;
+    --card:#FBF6F0; --input:#FFFDFA; --line:#DCC8B0;
+    --accent:#A0522D; --accent-hover:#7F3F20; --sand:#C69C6D; --sand-soft:#F1E2CC;
+    --ink:#3B2420; --ink-2:#6B4F45;
+    --ok:#4F7A33; --ok-bg:#E8F1DF; --bad:#A03020; --bad-bg:#F9E3DE;
+    --shadow:0 18px 48px rgba(59,36,32,.12), 0 2px 8px rgba(59,36,32,.06);
+    --ring:0 0 0 4px rgba(160,82,45,.22);
+    --font:'Onest','Manrope','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{background:linear-gradient(160deg,var(--bg-1) 0%,var(--bg-2) 100%);background-attachment:fixed;min-height:100%;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.55;
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(59,36,32,.82);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .topbar-inner{max-width:680px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;}
+  .back-btn{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 18px;
+    border-radius:12px;background:transparent;
+    border:1.5px solid rgba(251,246,240,.55);
+    color:#FBF6F0;text-decoration:none;font-family:var(--font);font-size:.95rem;font-weight:600;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .back-btn:hover{background:rgba(251,246,240,.14);border-color:#FBF6F0;}
+  .back-btn:active{background:rgba(251,246,240,.22);}
+  .back-btn:focus-visible,.btn:focus-visible,.func-btn:focus-visible,
+  input:focus-visible,select:focus-visible{outline:3px solid var(--sand);outline-offset:2px;}
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:680px;width:100%;margin:0 auto;padding:32px 20px 48px;}
+  h1{
+    text-align:center;font-size:1.75rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;
+    color:var(--ink);margin:0 0 8px;
+  }
+  .subtitle{
+    text-align:center;color:var(--ink-2);font-size:1rem;margin-bottom:24px;
+  }
+  .card{
+    background:var(--card);color:var(--ink);
+    border-radius:20px;box-shadow:var(--shadow);
+    padding:32px;border:0;
+  }
+  .hidden{display:none !important;}
+  /* ---------- FORM ---------- */
+  .field{margin-bottom:20px;}
+  label{display:block;font-weight:700;font-size:.95rem;margin-bottom:8px;color:var(--ink);}
+  input[type=text],select{
+    width:100%;min-height:52px;padding:12px 16px;
+    border-radius:14px;border:1.5px solid var(--line);
+    background:var(--input);color:var(--ink);
+    font-family:var(--font);font-size:16px;
+    transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  input[type=text]::placeholder{color:#8A7167;}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring);}
+  select{
+    -webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:46px;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23A0522D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center;background-size:20px;
+  }
+  .btn{
+    display:block;width:100%;min-height:52px;padding:14px 26px;
+    border-radius:14px;border:0;
+    background:linear-gradient(180deg,#B2603A,var(--accent));color:#FFFFFF;
+    font-family:var(--font);font-size:1rem;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 18px rgba(160,82,45,.28);
+    transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+  }
+  .btn:hover:not(:disabled){background:linear-gradient(180deg,#98502D,var(--accent-hover));transform:translateY(-1px);box-shadow:0 12px 22px rgba(127,63,32,.32);}
+  .btn:active:not(:disabled){transform:translateY(0);box-shadow:0 4px 10px rgba(127,63,32,.3);}
+  .btn:disabled{background:#CDB9A6;color:#FFFFFF;box-shadow:none;cursor:not-allowed;}
+  .btn-row{text-align:center;margin-top:24px;}
+  .notice{
+    background:var(--sand-soft);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;font-size:.95rem;color:var(--ink);margin-top:4px;
+  }
+  .notice.blocked{background:var(--bad-bg);border-color:#E3B3A9;color:var(--bad);font-weight:700;text-align:center;}
+  /* ---------- GAME ---------- */
+  .progress-row{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-bottom:12px;font-size:.95rem;font-weight:600;color:var(--ink-2);
+  }
+  .progress-bar{height:10px;border-radius:999px;background:#EADBC8;overflow:hidden;margin-bottom:24px;}
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--sand),var(--accent));
+    transition:width .35s ease;
+  }
+  .article-stage{
+    position:relative;min-height:160px;border-radius:18px;
+    background:linear-gradient(180deg,#FFFDFA,#F6EBDC);
+    border:1px solid var(--line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 18px rgba(59,36,32,.07);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:28px 24px;margin-bottom:24px;
+  }
+  .article-ref{
+    display:inline-block;font-weight:700;font-size:.85rem;letter-spacing:.04em;
+    color:var(--accent-hover);background:var(--sand-soft);border:1px solid var(--line);
+    border-radius:999px;padding:4px 14px;margin-bottom:14px;
+  }
+  .article-text{display:block;font-size:1.1rem;line-height:1.6;color:var(--ink);font-weight:500;}
+  .feedback-box{text-align:center;}
+  .feedback-box .verdict{font-size:1.35rem;font-weight:800;margin-bottom:10px;}
+  .verdict.correct{color:var(--ok);}
+  .verdict.wrong{color:var(--bad);}
+  .feedback-box .explain{
+    font-size:1rem;color:var(--ink-2);line-height:1.5;
+    border-top:1px solid var(--line);padding-top:12px;margin-top:4px;
+  }
+  .functions-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:12px;margin-bottom:24px;
+  }
+  .func-btn{
+    text-align:left;min-height:52px;padding:12px 16px;border-radius:14px;
+    border:1.5px solid var(--line);background:var(--input);color:var(--ink);
+    font-family:var(--font);font-size:.95rem;line-height:1.3;cursor:pointer;
+    box-shadow:0 1px 2px rgba(59,36,32,.05);
+    transition:border-color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease;
+  }
+  .func-btn b{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:26px;height:26px;margin-right:10px;border-radius:8px;
+    background:var(--sand-soft);color:var(--accent-hover);font-size:.9rem;
+  }
+  .func-btn:hover:not(:disabled){border-color:var(--sand);background:#FFF7EA;transform:translateY(-1px);}
+  .func-btn.selected{border-color:var(--accent);background:var(--sand-soft);box-shadow:var(--ring);}
+  .func-btn.selected b{background:var(--accent);color:#fff;}
+  .func-btn.correct-answer{border-color:var(--ok);background:var(--ok-bg);}
+  .func-btn.correct-answer b{background:var(--ok);color:#fff;}
+  .func-btn.wrong-answer{border-color:var(--bad);background:var(--bad-bg);}
+  .func-btn.wrong-answer b{background:var(--bad);color:#fff;}
+  .func-btn:disabled{cursor:default;color:var(--ink);}
+  .answer-row{text-align:center;margin-bottom:0;}
+  /* ---------- RESULTS ---------- */
+  .results-title{text-align:center;font-size:1.35rem;font-weight:800;color:var(--ink);margin-bottom:20px;}
+  .results-table{width:100%;margin-bottom:24px;}
+  .res-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:13px 4px;border-bottom:1px solid var(--line);font-size:1rem;
+  }
+  .res-row .res-label{font-weight:600;color:var(--ink-2);}
+  .res-row .res-value{text-align:right;color:var(--ink);font-weight:700;}
+  .score-big{
+    text-align:center;font-size:2.6rem;font-weight:800;color:var(--accent);
+    margin:8px 0 4px;letter-spacing:-.01em;
+  }
+  .score-sub{text-align:center;color:var(--ink-2);font-size:.95rem;margin-bottom:24px;}
+  .article-text,.res-value,.feedback-box .explain{overflow-wrap:anywhere;}
+  .wrap,.card,.article-stage,.functions-grid{max-width:100%;}
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;color:var(--ink-2);font-size:.85rem;
+    margin-top:32px;padding-top:18px;border-top:1px solid var(--line);
+  }
+  /* ---------- MOBILE ---------- */
+  @media (max-width:600px){
+    .topbar-inner{padding:8px 12px;}
+    .wrap{padding:20px 12px 36px;}
+    h1{font-size:1.4rem;}
+    .card{padding:22px 16px;border-radius:18px;}
+    .functions-grid{grid-template-columns:1fr;}
+    .article-stage{padding:20px 14px;min-height:130px;}
+    .article-text{font-size:1rem;}
+    .btn{width:100%;}
+    .progress-row{flex-direction:column;align-items:flex-start;gap:4px;}
+    .res-row{flex-direction:column;align-items:flex-start;gap:2px;}
+    .res-row .res-value{text-align:left;}
+    .score-big{font-size:2.1rem;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important;}
+    .btn:hover:not(:disabled),.func-btn:hover:not(:disabled){transform:none;}
+  }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a href="../index.html" class="back-btn">← На головну</a>
+</div></header>
+<div class="wrap">
+  <h1>Функції держави у статтях Конституції України</h1>
+  <div class="subtitle">Інтерактивна вправа · 9 клас</div>
+
+  <!-- ===================== REGISTRATION SCREEN ===================== -->
+  <div id="screen-register" class="card">
+    <div class="field">
+      <label for="reg-name">Прізвище та ім'я</label>
+      <input type="text" id="reg-name" placeholder="Наприклад: Шевченко Тарас">
+    </div>
+    <div class="field">
+      <label for="reg-school">Школа</label>
+      <input type="text" id="reg-school" placeholder="Наприклад: ЗОШ №5">
+    </div>
+    <div class="field">
+      <label for="reg-class">Клас</label>
+      <select id="reg-class">
+        <option value="">— оберіть клас —</option>
+        <option value="9">9</option>
+        <option value="9-а">9-а</option>
+        <option value="9-б">9-б</option>
+        <option value="9-г">9-г</option>
+        <option value="9-д">9-д</option>
+      </select>
+    </div>
+    <div id="reg-error" class="notice hidden"></div>
+    <div id="reg-blocked" class="notice blocked hidden"></div>
+    <div class="btn-row">
+      <button class="btn" id="btn-start">Почати вправу</button>
+    </div>
+  </div>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <div id="screen-game" class="card hidden">
+    <div class="progress-row">
+      <span id="progress-label">Питання 1 із 11</span>
+      <span id="score-label">Правильних: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="article-stage" id="article-stage">
+      <div id="article-view">
+        <span class="article-ref" id="article-ref"></span>
+        <span class="article-text" id="article-text"></span>
+      </div>
+      <div id="feedback-view" class="feedback-box hidden">
+        <div class="verdict" id="feedback-verdict"></div>
+        <div class="explain" id="feedback-explain"></div>
+      </div>
+    </div>
+
+    <div class="functions-grid" id="functions-grid"></div>
+
+    <div class="answer-row">
+      <button class="btn" id="btn-answer" disabled>Відповісти</button>
+      <button class="btn hidden" id="btn-next">Далі →</button>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS SCREEN ===================== -->
+  <div id="screen-results" class="card hidden">
+    <div class="results-title">Результати вправи</div>
+    <div class="results-table">
+      <div class="res-row"><span class="res-label">Прізвище та ім'я</span><span class="res-value" id="res-name"></span></div>
+      <div class="res-row"><span class="res-label">Школа</span><span class="res-value" id="res-school"></span></div>
+      <div class="res-row"><span class="res-label">Клас</span><span class="res-value" id="res-class"></span></div>
+      <div class="res-row"><span class="res-label">Правильних відповідей</span><span class="res-value" id="res-correct"></span></div>
+      <div class="res-row"><span class="res-label">Час проходження</span><span class="res-value" id="res-time"></span></div>
+      <div class="res-row"><span class="res-label">Спроба сьогодні</span><span class="res-value" id="res-attempt"></span></div>
+    </div>
+    <div class="score-big" id="res-score"></div>
+    <div class="score-sub">Результат: 1 бал за кожну правильну відповідь (максимум — 11 балів)</div>
+    <div class="btn-row">
+      <button class="btn" id="btn-restart">Повернутися до реєстрації</button>
+    </div>
+  </div>
+
+  <footer>Автор: Володимир Неумитий+Claude</footer>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const FUNCTIONS = {
+  "А":"Захисна (оборонна) функція",
+  "Б":"Внутрішня екологічна функція",
+  "В":"Соціальна функція",
+  "Г":"Внутрішня економічна функція",
+  "Д":"Дипломатична (зовнішньополітична) функція",
+  "Е":"Правоохоронна функція та забезпечення законності",
+  "Є":"Гуманітарна (культурно-освітня) функція",
+  "Ж":"Політична (державно-управлінська) функція",
+  "З":"Зовнішня гуманітарна функція",
+  "И":"Фінансова функція (оподаткування та бюджет)",
+  "К":"Інформаційна безпека та зовнішньоекономічна функція"
+};
+
+const ARTICLES = [
+  {ref:"ст. 1",   text:"«Україна є суверенна і незалежна, демократична, соціальна, правова держава».", ans:"Ж"},
+  {ref:"ст. 2",   text:"«Суверенітет України поширюється на всю її територію. Україна є унітарною державою…».", ans:"А"},
+  {ref:"ст. 3",   text:"«Людина, її життя і здоров'я, честь і гідність… визнаються найвищою соціальною цінністю. Утвердження і забезпечення прав і свобод людини є головним обов'язком держави».", ans:"В"},
+  {ref:"ст. 5",   text:"«Україна є республікою. Носієм суверенітету і єдиним джерелом влади в Україні є народ…».", ans:"Ж"},
+  {ref:"ст. 8",   text:"«Конституція України має найвищу юридичну силу. Закони приймаються на основі Конституції і повинні відповідати їй».", ans:"Е"},
+  {ref:"ст. 11",  text:"«Держава сприяє консолідації та розвиткові української нації, її історичної свідомості, традицій і культури…».", ans:"Є"},
+  {ref:"ст. 12",  text:"«Україна дбає про задоволення національно-культурних і мовних потреб українців, які проживають за межами держави».", ans:"З"},
+  {ref:"ст. 13",  text:"«Земля, її надра, атмосферне повітря, водні та інші природні ресурси… є об'єктами права власності Українського народу».", ans:"Г"},
+  {ref:"ст. 14",  text:"«Земля є основним національним багатством, що перебуває під особливою охороною держави».", ans:"Г"},
+  {ref:"ст. 15",  text:"«Суспільне життя в Україні ґрунтується на засадах політичної, економічної та ідеологічної багатоманітності».", ans:"Ж"},
+  {ref:"ст. 16",  text:"«Забезпечення екологічної безпеки і підтримання екологічної рівноваги на території України… є обов'язком держави».", ans:"Б"},
+  {ref:"ст. 17 (ч. 1)", text:"«Захист суверенітету і територіальної цілісності України… є найважливішими функціями держави».", ans:"А"},
+  {ref:"ст. 17 (ч. 2)", text:"«Забезпечення економічної та інформаційної безпеки є найважливішими функціями держави».", ans:"К"},
+  {ref:"ст. 18",  text:"«Зовнішньополітична діяльність України спрямована на забезпечення її національних інтересів і безпеки шляхом підтримання мирного і взаємовигідного співробітництва…».", ans:"Д"},
+  {ref:"ст. 19",  text:"«Правовий порядок в Україні ґрунтується на засадах, відповідно до яких ніхто не може бути примушений робити те, що не передбачено законодавством».", ans:"Е"},
+  {ref:"ст. 21",  text:"«Усі люди є вільні і рівні у своїй гідності та правах. Права і свободи людини є невідчужуваними та непорушними».", ans:"Е"},
+  {ref:"ст. 23",  text:"«Кожна людина має право на вільний розвиток своєї особистості, якщо при цьому не порушуються права і свободи інших людей…».", ans:"Є"},
+  {ref:"ст. 24",  text:"«Громадяни мають рівні конституційні права і свободи та є рівними перед законом».", ans:"Е"},
+  {ref:"ст. 42",  text:"«Кожен має право на підприємницьку діяльність… Держава забезпечує захист конкуренції у підприємницькій діяльності».", ans:"Г"},
+  {ref:"ст. 43",  text:"«Кожен має право на працю… Держава створює умови для повного здійснення громадянами права на працю».", ans:"В"},
+  {ref:"ст. 46",  text:"«Громадяни мають право на соціальний захист, що включає право на забезпечення їх у разі повної, часткової або тимчасової втрати працездатності…».", ans:"В"},
+  {ref:"ст. 50",  text:"«Кожен має право на безпечне для життя і здоров'я довкілля та на відшкодування завданої порушенням цього права шкоди».", ans:"Б"},
+  {ref:"ст. 53",  text:"«Кожен має право на освіту. Повна загальна середня освіта є обов'язковою. Держава забезпечує доступність і безоплатність…».", ans:"Є"},
+  {ref:"ст. 55",  text:"«Права і свободи людини і громадянина захищаються судом. Кожному гарантується право на оскарження в суді рішень чи дій органів влади».", ans:"Е"},
+  {ref:"ст. 65",  text:"«Захист Вітчизни, незалежності та територіальної цілісності України, шанування її державних символів є обов'язком громадян України».", ans:"А"},
+  {ref:"ст. 66",  text:"«Кожен зобов'язаний не заподіювати шкоду природі, культурній спадщині, відшкодовувати завдані ним збитки».", ans:"Б"},
+  {ref:"ст. 67",  text:"«Кожен зобов'язаний сплачувати податки і збори в порядку і розмірах, встановлених законом».", ans:"И"},
+  {ref:"ст. 68",  text:"«Кожен зобов'язаний неухильно додержуватися Конституції України та законів України…».", ans:"Е"},
+  {ref:"ст. 93",  text:"«Право законодавчої ініціативи у Верховній Раді України належить Президентові України, народним депутатам України та Кабінету Міністрів України».", ans:"Ж"},
+  {ref:"ст. 132", text:"«Територіальний устрій України ґрунтується на засадах єдності та цілісності державної території, поєднання централізації і децентралізації…».", ans:"Ж"}
+];
+
+const QUESTIONS_PER_ROUND = 11;
+const MAX_ATTEMPTS_PER_DAY = 2;
+const STORAGE_KEY = "constGameAttempts";
+
+/* ================= STATE ================= */
+let student = null;         // {name, school, cls}
+let roundArticles = [];     // 11 shuffled articles for this attempt
+let currentIndex = 0;
+let correctCount = 0;
+let selectedLetter = null;
+let startTime = null;
+let attemptNumberToday = 1;
+
+/* ================= HELPERS ================= */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function studentKey(name, school, cls){
+  return (name.trim().toLowerCase()+"|"+school.trim().toLowerCase()+"|"+cls).replace(/\s+/g,"_");
+}
+function loadAttempts(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveAttempts(data){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+}
+function getAttemptsToday(key){
+  const all = loadAttempts();
+  const rec = all[key];
+  if(!rec || rec.date !== todayStr()) return 0;
+  return rec.count;
+}
+function registerAttempt(key){
+  const all = loadAttempts();
+  const today = todayStr();
+  if(!all[key] || all[key].date !== today){
+    all[key] = {date: today, count: 1};
+  } else {
+    all[key].count += 1;
+  }
+  saveAttempts(all);
+  return all[key].count;
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function formatTime(ms){
+  const totalSec = Math.round(ms/1000);
+  const m = Math.floor(totalSec/60);
+  const s = totalSec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+
+/* ================= SCREEN SWITCH ================= */
+function show(screenId){
+  ["screen-register","screen-game","screen-results"].forEach(id=>{
+    document.getElementById(id).classList.toggle("hidden", id!==screenId);
+  });
+}
+
+/* ================= REGISTRATION ================= */
+const regError = document.getElementById("reg-error");
+const regBlocked = document.getElementById("reg-blocked");
+const btnStart = document.getElementById("btn-start");
+
+document.getElementById("reg-class").addEventListener("change", checkBlockedStatus);
+document.getElementById("reg-name").addEventListener("input", checkBlockedStatus);
+document.getElementById("reg-school").addEventListener("input", checkBlockedStatus);
+
+function checkBlockedStatus(){
+  regError.classList.add("hidden");
+  const name = document.getElementById("reg-name").value.trim();
+  const school = document.getElementById("reg-school").value.trim();
+  const cls = document.getElementById("reg-class").value;
+  if(!name || !school || !cls){
+    regBlocked.classList.add("hidden");
+    btnStart.disabled = false;
+    return;
+  }
+  const key = studentKey(name, school, cls);
+  const used = getAttemptsToday(key);
+  if(used >= MAX_ATTEMPTS_PER_DAY){
+    regBlocked.textContent = "Ви вже використали " + used + " із " + MAX_ATTEMPTS_PER_DAY + " спроб на сьогодні. Спробуйте завтра.";
+    regBlocked.classList.remove("hidden");
+    btnStart.disabled = true;
+  } else {
+    regBlocked.classList.add("hidden");
+    btnStart.disabled = false;
+  }
+}
+
+btnStart.addEventListener("click", ()=>{
+  const name = document.getElementById("reg-name").value.trim();
+  const school = document.getElementById("reg-school").value.trim();
+  const cls = document.getElementById("reg-class").value;
+
+  if(!name || !school || !cls){
+    regError.textContent = "Будь ласка, заповніть усі поля: прізвище та ім'я, школу і клас.";
+    regError.classList.remove("hidden");
+    return;
+  }
+
+  const key = studentKey(name, school, cls);
+  const used = getAttemptsToday(key);
+  if(used >= MAX_ATTEMPTS_PER_DAY){
+    checkBlockedStatus();
+    return;
+  }
+
+  student = {name, school, cls, key};
+  attemptNumberToday = registerAttempt(key);
+
+  startGame();
+});
+
+/* ================= GAME ================= */
+const progressLabel = document.getElementById("progress-label");
+const scoreLabel = document.getElementById("score-label");
+const progressFill = document.getElementById("progress-fill");
+const articleView = document.getElementById("article-view");
+const feedbackView = document.getElementById("feedback-view");
+const articleRef = document.getElementById("article-ref");
+const articleText = document.getElementById("article-text");
+const feedbackVerdict = document.getElementById("feedback-verdict");
+const feedbackExplain = document.getElementById("feedback-explain");
+const functionsGrid = document.getElementById("functions-grid");
+const btnAnswer = document.getElementById("btn-answer");
+const btnNext = document.getElementById("btn-next");
+
+function startGame(){
+  roundArticles = shuffle(ARTICLES).slice(0, QUESTIONS_PER_ROUND);
+  currentIndex = 0;
+  correctCount = 0;
+  startTime = Date.now();
+  buildFunctionsGrid();
+  show("screen-game");
+  renderQuestion();
+}
+
+function buildFunctionsGrid(){
+  functionsGrid.innerHTML = "";
+  Object.keys(FUNCTIONS).forEach(letter=>{
+    const btn = document.createElement("button");
+    btn.className = "func-btn";
+    btn.dataset.letter = letter;
+    btn.innerHTML = "<b>"+letter+"</b>" + FUNCTIONS[letter];
+    btn.addEventListener("click", ()=> selectFunction(letter, btn));
+    functionsGrid.appendChild(btn);
+  });
+}
+
+function selectFunction(letter, btnEl){
+  if(btnAnswer.disabled === false && feedbackView.classList.contains("hidden") === false) return;
+  selectedLetter = letter;
+  document.querySelectorAll(".func-btn").forEach(b=>b.classList.remove("selected"));
+  btnEl.classList.add("selected");
+  btnAnswer.disabled = false;
+}
+
+function renderQuestion(){
+  const q = roundArticles[currentIndex];
+  articleRef.textContent = q.ref;
+  articleText.textContent = q.text;
+  articleView.classList.remove("hidden");
+  feedbackView.classList.add("hidden");
+
+  selectedLetter = null;
+  document.querySelectorAll(".func-btn").forEach(b=>{
+    b.classList.remove("selected","correct-answer","wrong-answer");
+    b.disabled = false;
+  });
+
+  btnAnswer.disabled = true;
+  btnAnswer.classList.remove("hidden");
+  btnNext.classList.add("hidden");
+
+  progressLabel.textContent = "Питання " + (currentIndex+1) + " із " + QUESTIONS_PER_ROUND;
+  scoreLabel.textContent = "Правильних: " + correctCount;
+  progressFill.style.width = (currentIndex/QUESTIONS_PER_ROUND*100) + "%";
+}
+
+btnAnswer.addEventListener("click", ()=>{
+  if(!selectedLetter) return;
+  const q = roundArticles[currentIndex];
+  const isCorrect = selectedLetter === q.ans;
+  if(isCorrect) correctCount++;
+
+  // article disappears, feedback appears
+  articleView.classList.add("hidden");
+  feedbackView.classList.remove("hidden");
+  feedbackVerdict.textContent = isCorrect ? "✓ Правильно!" : "✗ Неправильно";
+  feedbackVerdict.className = "verdict " + (isCorrect ? "correct" : "wrong");
+  feedbackExplain.textContent = q.ref + " — правильна функція: " +
+    q.ans + " (" + FUNCTIONS[q.ans] + ")";
+
+  document.querySelectorAll(".func-btn").forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.letter === q.ans) b.classList.add("correct-answer");
+    else if(b.dataset.letter === selectedLetter && !isCorrect) b.classList.add("wrong-answer");
+  });
+
+  btnAnswer.classList.add("hidden");
+  btnNext.classList.remove("hidden");
+  progressFill.style.width = ((currentIndex+1)/QUESTIONS_PER_ROUND*100) + "%";
+  scoreLabel.textContent = "Правильних: " + correctCount;
+});
+
+btnNext.addEventListener("click", ()=>{
+  currentIndex++;
+  if(currentIndex >= QUESTIONS_PER_ROUND){
+    finishGame();
+  } else {
+    renderQuestion();
+  }
+});
+
+/* ================= RESULTS ================= */
+function finishGame(){
+  const elapsed = Date.now() - startTime;
+  document.getElementById("res-name").textContent = student.name;
+  document.getElementById("res-school").textContent = student.school;
+  document.getElementById("res-class").textContent = student.cls;
+  document.getElementById("res-correct").textContent = correctCount + " із " + QUESTIONS_PER_ROUND;
+  document.getElementById("res-time").textContent = formatTime(elapsed);
+  document.getElementById("res-attempt").textContent = attemptNumberToday + " із " + MAX_ATTEMPTS_PER_DAY;
+
+  document.getElementById("res-score").textContent = correctCount + " / " + QUESTIONS_PER_ROUND + " балів";
+
+  show("screen-results");
+}
+
+document.getElementById("btn-restart").addEventListener("click", ()=>{
+  document.getElementById("reg-name").value = "";
+  document.getElementById("reg-school").value = "";
+  document.getElementById("reg-class").value = "";
+  regError.classList.add("hidden");
+  regBlocked.classList.add("hidden");
+  btnStart.disabled = false;
+  show("screen-register");
+});
+
+/* init */
+show("screen-register");
+</script>
+</body>
+</html>

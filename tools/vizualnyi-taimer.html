@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Візуальний таймер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--main:#6f4e37;--on-main:#fff;--page-a:color-mix(in srgb,var(--main) 5%,#F3ECE5);--page-b:color-mix(in srgb,var(--main) 10%,#EADBC8);--bg:var(--page-a);--card:color-mix(in srgb,var(--main) 3%,#FBF6F0);--field:#FFFDFA;--ink:color-mix(in srgb,var(--main) 35%,#000);--ink-2:color-mix(in srgb,var(--ink) 80%,#fff);--track:color-mix(in srgb,var(--main) 16%,#fff);--line:color-mix(in srgb,var(--main) 30%,#EBDCC8);--line-2:color-mix(in srgb,var(--main) 55%,#fff);--ok:#4F7A33;--err:#A03020;--sand:#C69C6D;--shadow:0 18px 44px -18px rgba(59,36,32,.38),0 2px 6px rgba(59,36,32,.07);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--page-a:color-mix(in srgb,var(--main) 14%,#14100d);--page-b:color-mix(in srgb,var(--main) 8%,#0e0a08);--bg:var(--page-a);--card:color-mix(in srgb,var(--main) 20%,#17110e);--ink:#f3ebe4;--ink-2:#d9cbbf;--track:color-mix(in srgb,var(--main) 30%,#14100d);--line:color-mix(in srgb,var(--main) 55%,#14100d);--line-2:color-mix(in srgb,var(--main) 70%,#fff);--ok:#8fc06a;--err:#e8806f;--shadow:0 18px 44px -18px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.3)}}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--page-a),var(--page-b)) fixed;color:var(--ink);font-family:"Onest","Segoe UI",system-ui,Roboto,Arial,sans-serif;line-height:1.4;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);overflow-x:hidden}
+header,.dock,#status,footer{flex:none}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;gap:12px;color:#F6EEE6;background:color-mix(in srgb,color-mix(in srgb,var(--main) 38%,#1c110d) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 6px 20px -10px rgba(40,22,16,.5)}
+h1{margin:0;font-size:clamp(1.15rem,2.5vw,1.6rem);font-weight:700;letter-spacing:-.01em;flex:1;text-align:center}
+.hbtns{display:flex;gap:10px}
+.back-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);color:#F6EEE6;text-decoration:none;font-size:1.1rem;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+.back-btn:focus-visible{outline:4px solid #f5a623;outline-offset:2px}
+header button.ghost{min-height:48px;font-size:1.1rem;font-weight:600;color:#F6EEE6;border:1.5px solid rgba(255,255,255,.35)}
+header button.ghost:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+@media (pointer:coarse){header button.ghost,.back-btn{min-height:56px}}
+@media (max-width:600px){
+  header{position:static;flex-direction:column;align-items:stretch}
+  h1{order:-0;text-align:center}
+  .hbtns{flex-direction:column}
+  .back-btn{justify-content:center;min-height:56px}
+  header button.ghost{min-height:56px}
+  main{padding:12px}
+  .controls{flex-direction:row;flex-wrap:wrap;align-items:stretch;padding:10px}
+  .controls button,.controls label.chk{flex:1 1 calc(50% - 10px);width:auto;min-height:56px;padding:0 10px;font-size:1.15rem}
+  #custom{flex:1 1 calc(50% - 10px);width:auto;min-height:56px}
+  #rowMain button{flex:1 1 calc(50% - 10px)}
+  #rowMain #startBtn{flex:1 1 100%}
+  #presets{display:contents!important}
+  .panel{padding:20px}
+  .panel .row{flex-direction:column;align-items:stretch}
+  .panel button,.panel input[type=text],.panel input[type=number],.panel select{width:100%}
+  .panel .row.swrow,#swatches{flex-direction:row!important;flex-wrap:wrap}
+  #swatches .sw{width:48px}
+  .panel label.chk.row{flex-direction:row;align-items:center}
+  #confirmBox{flex-direction:column}
+  #stage{min-height:45vh}
+}
+button,select,input{font:inherit;color:inherit}
+button{min-height:56px;padding:0 22px;border-radius:14px;border:1.5px solid var(--main);background:var(--main);color:var(--on-main);font-size:1.25rem;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s,opacity .2s}
+button:not(.ghost):not(.sw),button.ghost.on{background:linear-gradient(180deg,color-mix(in srgb,var(--main) 90%,#fff),var(--main));border-color:var(--main);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--main) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+button:not(.ghost):not(.sw):hover:not(:disabled),button.ghost.on:hover:not(:disabled){background:linear-gradient(180deg,var(--main),color-mix(in srgb,var(--main) 82%,#000));transform:translateY(-1px)}
+button:not(.sw):active:not(:disabled){transform:translateY(0);box-shadow:0 2px 6px -2px rgba(40,22,16,.4)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line-2);box-shadow:none}
+button.ghost:hover:not(:disabled){background:color-mix(in srgb,var(--main) 9%,transparent);border-color:var(--main)}
+button.ghost.on{color:var(--on-main);border-color:var(--main)}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #f5a623;outline-offset:2px}
+.dim{transition:opacity .4s}
+body.running .dim{opacity:.28}
+body.running .dim:hover,body.running .dim:focus-within,body.running .dim:active{opacity:.95}
+main{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;width:calc(100% - 24px);max-width:1200px;margin:16px auto 0;padding:20px;background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
+#shapes{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#shapes svg{max-width:100%;max-height:100%;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(59,36,32,.18))}
+#bar{display:none;width:min(94%,1400px);height:min(34vh,260px);background:var(--track);border-radius:999px;overflow:hidden;border:3px solid var(--main);box-shadow:inset 0 3px 10px rgba(59,36,32,.15)}
+#barFill{height:100%;width:100%;border-radius:999px;box-shadow:inset 0 -8px 14px rgba(0,0,0,.12),inset 0 5px 10px rgba(255,255,255,.25)}
+#digits{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(3rem,16vmin,11rem);font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none;color:var(--ink);text-shadow:0 0 12px var(--card),0 0 4px var(--card)}
+body.digits #digits{display:flex}
+#status{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:1.3rem;min-height:1.8em;font-weight:600;padding:12px 12px 4px;color:var(--ink)}
+#status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sand);transition:background .2s}
+body.running #status::before{background:var(--ok)}
+#stage.pulse~#status::before{background:var(--err)}
+.pulse #shapes{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05);opacity:.8}}
+.dock{width:calc(100% - 24px);max-width:760px;margin:8px auto 12px;padding:6px;background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px}
+.dock .controls+.controls{border-top:1px solid var(--line)}
+#rowMain button{flex:1 1 140px}
+#rowMain #startBtn{flex:2 1 200px}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:14px;background:var(--field);color:#3B2420;font-size:1.15rem;cursor:pointer;transition:border-color .2s,background .2s}
+.chk:hover{border-color:var(--main)}
+.chk input,.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--main)}
+#custom,.field input[type=text],.field input[type=number],.field select{min-height:56px;font-size:1.2rem;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background-color:var(--field);color:#3B2420;transition:border-color .2s,box-shadow .2s}
+#custom:focus,.field input:focus,.field select:focus{border-color:var(--main);box-shadow:0 0 0 4px color-mix(in srgb,var(--main) 22%,transparent)}
+.field select{appearance:none;-webkit-appearance:none;padding-right:46px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%236B4F45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+#custom{width:92px}
+footer{width:calc(100% - 24px);max-width:760px;margin:0 auto;padding:14px 12px 18px;border-top:1px solid var(--line);text-align:center;font-size:.9rem;color:var(--ink-2)}
+footer:empty{display:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 24px;border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:1.1rem;display:none;z-index:30;max-width:90vw}
+#modal{position:fixed;inset:0;background:rgba(30,18,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#modal.open{display:flex}
+.panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 70px -20px rgba(20,10,6,.6);width:min(640px,100%);max-height:94dvh;overflow:auto;padding:28px}
+.panel h2{margin:0 0 20px;font-size:1.6rem;letter-spacing:-.01em}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;font-size:1.1rem;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+#confirmBox{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--err) 9%,var(--card));border:1px solid color-mix(in srgb,var(--err) 40%,transparent)}
+.sw{width:48px;min-height:48px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line-2)}
+.sw:hover{transform:scale(1.06)}
+.sw.sel{box-shadow:0 0 0 4px var(--ink)}
+input[type=color]{width:64px;height:48px;padding:2px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--field)}
+#panelToggle{display:none}
+body.running #panelToggle,body.panel-open #panelToggle{display:inline-flex;align-items:center;justify-content:center}
+body.running .dock .dim{opacity:.85}
+body.running:not(.panel-open) #rowDur,body.running:not(.panel-open) #rowShape,body.running:not(.panel-open) #startBtn{display:none}
+body.running:not(.panel-open) #rowMain button{flex:1 1 0}
+@media (max-width:600px){body.running:not(.panel-open) header{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.pulse #shapes{animation:none;opacity:.8}}
+</style>
+</head>
+<body>
+<header class="dim">
+  <a href="../index.html" class="back-btn">← На головну</a>
+  <h1>Візуальний таймер</h1>
+  <div class="hbtns">
+    <button class="ghost" id="fsBtn" title="Повний екран">⛶ На весь екран</button>
+    <button class="ghost" id="setBtn" title="Налаштування">⚙ Налаштування</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="shapes">
+    <svg id="circleSvg" viewBox="0 0 100 100" aria-label="Круговий таймер">
+      <circle cx="50" cy="50" r="47" fill="var(--track)" stroke="var(--main)" stroke-width="2"/>
+      <path id="sector" fill="#4caf50"/>
+    </svg>
+    <div id="bar"><div id="barFill"></div></div>
+    <svg id="hourSvg" viewBox="0 0 100 140" aria-label="Пісочний годинник">
+      <defs><clipPath id="glass"><path d="M20 8H80V22C80 50 54 62 54 70C54 78 80 90 80 118V132H20V118C20 90 46 78 46 70C46 62 20 50 20 22Z"/></clipPath></defs>
+      <path d="M20 8H80V22C80 50 54 62 54 70C54 78 80 90 80 118V132H20V118C20 90 46 78 46 70C46 62 20 50 20 22Z" fill="var(--track)"/>
+      <g clip-path="url(#glass)">
+        <rect id="sandTop" x="20" width="60" fill="#4caf50"/>
+        <rect id="sandBot" x="20" width="60" fill="#4caf50"/>
+        <rect id="stream" x="49" width="2" fill="#4caf50"/>
+      </g>
+      <path d="M20 8H80V22C80 50 54 62 54 70C54 78 80 90 80 118V132H20V118C20 90 46 78 46 70C46 62 20 50 20 22Z" fill="none" stroke="var(--main)" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="14" y="2" width="72" height="7" rx="3" fill="var(--main)"/><rect x="14" y="131" width="72" height="7" rx="3" fill="var(--main)"/>
+    </svg>
+  </div>
+  <div id="digits">05:00</div>
+</main>
+
+<div id="status" aria-live="polite"></div>
+
+<div class="dock">
+<section class="controls dim" id="rowMain">
+  <button id="startBtn">▶ Пуск</button>
+  <button id="pauseBtn" class="ghost">⏸ Пауза</button>
+  <button id="resetBtn" class="ghost">↺ Скинути</button>
+  <button id="panelToggle" class="ghost" aria-expanded="false" aria-controls="rowDur rowShape" title="Показати або сховати панель">☰ Панель</button>
+</section>
+<section class="controls dim" id="rowDur">
+  <span id="presets" style="display:contents"></span>
+  <input id="custom" type="number" min="0.1" max="180" step="any" placeholder="хв" aria-label="Власна тривалість у хвилинах">
+  <button id="customBtn" class="ghost">Своє</button>
+</section>
+<section class="controls dim" id="rowShape">
+  <button class="ghost" data-shape="circle">Круг</button>
+  <button class="ghost" data-shape="bar">Смуга</button>
+  <button class="ghost" data-shape="hourglass">Пісочний годинник</button>
+  <label class="chk"><input type="checkbox" id="digitsChk"> Показати цифри</label>
+  <label class="chk"><input type="checkbox" id="muteChk"> Без звуку</label>
+</section>
+</div>
+<footer id="tag"></footer>
+<div id="toast" role="status"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-label="Налаштування">
+  <div class="panel">
+    <h2>Налаштування</h2>
+    <div class="field">Тривалість (хвилин)<input type="number" id="sDur" min="0.1" max="180" step="any"></div>
+    <div class="field">Кнопки тривалості (хвилини через кому)<input type="text" id="sPresets"></div>
+    <div class="field">Форма
+      <select id="sShape"><option value="circle">Круг</option><option value="bar">Смуга</option><option value="hourglass">Пісочний годинник</option></select>
+    </div>
+    <div class="row">
+      <label class="chk row" style="margin:0;gap:8px"><input type="checkbox" id="sDigits"> Показати цифри</label>
+      <label class="chk row" style="margin:0;gap:8px"><input type="checkbox" id="sMute"> Без звуку</label>
+    </div>
+    <div class="field">Основний колір оформлення
+      <div class="row" id="swatches" style="margin:0"></div>
+      <div class="row" style="margin:0"><input type="color" id="sColor" aria-label="Довільний колір"><span style="font-weight:400">довільний колір</span></div>
+    </div>
+    <div class="field">Підпис унизу<input type="text" id="sTag"></div>
+    <div class="row">
+      <button class="ghost" id="saveFile">Зберегти налаштування у файл</button>
+      <button class="ghost" id="openFile">Відкрити з файлу</button>
+      <button class="ghost" id="resetAll">Скинути до початкових</button>
+    </div>
+    <div class="row" id="confirmBox" style="display:none">
+      <span style="font-weight:700">Скинути всі налаштування?</span>
+      <button id="yesReset">Так, скинути</button><button class="ghost" id="noReset">Ні</button>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin:0"><button id="closeBtn">Готово</button></div>
+    <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="visual-timer-settings-v1";
+var DEF={duration:300,shape:"circle",showDigits:false,mute:false,color:"#6f4e37",tag:"Автор: Володимир Неумитий+claude",presets:[1,2,3,5,10,15]};
+var SWATCHES=["#6f4e37","#1e6f5c","#2563a8","#7b3fa0","#b3412e","#4a5568","#c27b0a"];
+var $=function(id){return document.getElementById(id)};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function sanitize(o){
+  var r=clone(DEF);if(!o||typeof o!=="object")return r;
+  var d=Number(o.duration);if(isFinite(d)&&d>=5&&d<=10800)r.duration=Math.round(d);
+  if(["circle","bar","hourglass"].indexOf(o.shape)>=0)r.shape=o.shape;
+  if(typeof o.showDigits==="boolean")r.showDigits=o.showDigits;
+  if(typeof o.mute==="boolean")r.mute=o.mute;
+  if(typeof o.color==="string"&&/^#[0-9a-f]{6}$/i.test(o.color))r.color=o.color;
+  if(typeof o.tag==="string")r.tag=o.tag.slice(0,120);
+  if(Array.isArray(o.presets)){var p=o.presets.map(Number).filter(function(x){return isFinite(x)&&x>0&&x<=180}).slice(0,8);if(p.length)r.presets=p}
+  return r;
+}
+var S;
+try{var raw=localStorage.getItem(KEY);S=sanitize(raw?JSON.parse(raw):null)}catch(e){S=sanitize(null)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+var state="idle",total=S.duration*1000,left=total,endAt=0,raf=0,actx=null,toastT=0;
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none"},3500)}
+function fmtMin(s){return String(Math.round(s/60*100)/100)}
+function lum(h){var n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+
+function applyUI(){
+  var r=document.documentElement.style;
+  r.setProperty("--main",S.color);r.setProperty("--on-main",lum(S.color)>.4?"#1b130d":"#fff");
+  $("tag").textContent=S.tag;
+  document.body.classList.toggle("digits",S.showDigits);
+  $("digitsChk").checked=S.showDigits;$("muteChk").checked=S.mute;
+  $("circleSvg").style.display=S.shape==="circle"?"block":"none";
+  $("bar").style.display=S.shape==="bar"?"block":"none";
+  $("hourSvg").style.display=S.shape==="hourglass"?"block":"none";
+  document.querySelectorAll("[data-shape]").forEach(function(b){b.classList.toggle("on",b.dataset.shape===S.shape)});
+  var box=$("presets");box.innerHTML="";
+  S.presets.forEach(function(m){var b=document.createElement("button");b.className="ghost"+(Math.round(m*60)===S.duration?" on":"");b.textContent=m+" хв";b.onclick=function(){setDuration(Math.round(m*60))};box.appendChild(b)});
+  $("custom").value=fmtMin(S.duration);
+  render();
+}
+function setDuration(sec){
+  sec=Math.round(sec);if(!isFinite(sec)||sec<5||sec>10800){toast("Вкажіть тривалість від 0,1 до 180 хвилин");return}
+  S.duration=sec;persist();total=sec*1000;resetTimer();applyUI();
+}
+function hue(f){return 120*Math.max(0,Math.min(1,f))}
+function render(){
+  var f=total>0?left/total:0,col="hsl("+hue(f)+" 78% 44%)";
+  var d;
+  if(f<=0)d="";else if(f>=.9995)d="M50 3A47 47 0 1 1 50 97A47 47 0 1 1 50 3Z";
+  else{var a=2*Math.PI*f,x=50+47*Math.sin(a),y=50-47*Math.cos(a);d="M50 50L50 3A47 47 0 "+(f>.5?1:0)+" 1 "+x.toFixed(3)+" "+y.toFixed(3)+"Z"}
+  $("sector").setAttribute("d",d);$("sector").setAttribute("fill",col);
+  $("barFill").style.width=(f*100)+"%";$("barFill").style.background=col;
+  var top=70-62*f,bot=62*(1-f);
+  var st=$("sandTop");st.setAttribute("y",top);st.setAttribute("height",62*f);st.setAttribute("fill",col);
+  var sb=$("sandBot");sb.setAttribute("y",132-bot);sb.setAttribute("height",bot);sb.setAttribute("fill",col);
+  var sm=$("stream");var run=state==="running"&&f>0;sm.setAttribute("fill",col);
+  sm.setAttribute("y",70);sm.setAttribute("height",run?(132-bot-70):0);
+  var s=Math.ceil(left/1000);$("digits").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  document.body.classList.toggle("running",state==="running");
+  $("stage").classList.toggle("pulse",state==="done");
+  $("startBtn").disabled=state==="running";$("pauseBtn").disabled=state!=="running";
+  $("startBtn").textContent=state==="paused"?"▶ Продовжити":"▶ Пуск";
+  $("status").textContent={idle:"Готово до запуску",running:"Іде відлік",paused:"Пауза",done:"Час вийшов!"}[state];
+}
+function tick(){
+  if(state!=="running")return;
+  left=Math.max(0,endAt-Date.now());
+  if(left<=0){state="done";beep()}
+  render();
+  if(state==="running")raf=requestAnimationFrame(tick);
+}
+setInterval(function(){if(state==="running")tick()},250);
+document.addEventListener("visibilitychange",function(){if(state==="running")tick()});
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){actx=null}}
+function beep(){
+  if(S.mute||!actx)return;
+  try{[0,.45,.9].forEach(function(t){var o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime+t;
+    o.type="sine";o.frequency.value=660;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.12,n+.05);g.gain.exponentialRampToValueAtTime(.001,n+.4);
+    o.connect(g);g.connect(actx.destination);o.start(n);o.stop(n+.45)})}catch(e){}
+}
+function start(){
+  audio();if(state==="running")return;
+  if(state==="done"||left<=0)left=total;
+  endAt=Date.now()+left;state="running";cancelAnimationFrame(raf);tick();
+}
+function pause(){if(state!=="running")return;left=Math.max(0,endAt-Date.now());state="paused";cancelAnimationFrame(raf);render()}
+function resetTimer(){cancelAnimationFrame(raf);state="idle";left=total;render()}
+
+$("startBtn").onclick=start;$("pauseBtn").onclick=pause;$("resetBtn").onclick=resetTimer;
+$("customBtn").onclick=function(){setDuration(parseFloat($("custom").value)*60)};
+$("custom").addEventListener("keydown",function(e){if(e.key==="Enter")setDuration(parseFloat(this.value)*60)});
+document.querySelectorAll("[data-shape]").forEach(function(b){b.onclick=function(){S.shape=b.dataset.shape;persist();applyUI()}});
+$("digitsChk").onchange=function(){S.showDigits=this.checked;persist();applyUI()};
+$("muteChk").onchange=function(){S.mute=this.checked;persist();applyUI()};
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+  if(e.code==="Space"&&!$("modal").classList.contains("open")){e.preventDefault();state==="running"?pause():start()}
+  if(e.key==="Escape")$("modal").classList.remove("open");
+});
+function fsUpdate(){$("fsBtn").textContent=document.fullscreenElement?"✕ Вийти з повного екрана":"⛶ На весь екран"}
+$("fsBtn").onclick=function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){toast("Повний екран недоступний у цьому браузері")});
+    else toast("Повний екран недоступний у цьому браузері");
+  }catch(e){toast("Повний екран недоступний")}
+};
+document.addEventListener("fullscreenchange",fsUpdate);
+
+/* Налаштування */
+function fillSettings(){
+  $("sDur").value=fmtMin(S.duration);$("sPresets").value=S.presets.join(", ");$("sShape").value=S.shape;
+  $("sDigits").checked=S.showDigits;$("sMute").checked=S.mute;$("sColor").value=S.color;$("sTag").value=S.tag;
+  var sw=$("swatches");sw.innerHTML="";
+  SWATCHES.forEach(function(c){var b=document.createElement("button");b.className="sw"+(c.toLowerCase()===S.color.toLowerCase()?" sel":"");b.style.background=c;b.setAttribute("aria-label","Колір "+c);b.onclick=function(){S.color=c;persist();applyUI();fillSettings()};sw.appendChild(b)});
+}
+$("setBtn").onclick=function(){fillSettings();$("confirmBox").style.display="none";$("modal").classList.add("open")};
+$("closeBtn").onclick=function(){$("modal").classList.remove("open")};
+$("modal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+$("sDur").onchange=function(){setDuration(parseFloat(this.value)*60);fillSettings()};
+$("sPresets").onchange=function(){
+  var p=this.value.split(/[,;\s]+/).map(Number).filter(function(x){return isFinite(x)&&x>0&&x<=180}).slice(0,8);
+  if(!p.length){toast("Введіть хоча б одне число, наприклад: 1, 5, 10");this.value=S.presets.join(", ");return}
+  S.presets=p;persist();applyUI();
+};
+$("sShape").onchange=function(){S.shape=this.value;persist();applyUI()};
+$("sDigits").onchange=function(){S.showDigits=this.checked;persist();applyUI()};
+$("sMute").onchange=function(){S.mute=this.checked;persist();applyUI()};
+$("sColor").oninput=function(){S.color=this.value;persist();applyUI();fillSettings()};
+$("sTag").oninput=function(){S.tag=this.value;persist();applyUI()};
+function applyAll(newS){var oldD=S.duration;S=newS;persist();total=S.duration*1000;if(oldD!==S.duration||state==="idle")resetTimer();applyUI();fillSettings()}
+$("saveFile").onclick=function(){
+  try{var b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),a=document.createElement("a");
+    a.href=URL.createObjectURL(b);a.download="taimer-nalashtuvannia.json";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Налаштування збережено у файл")}
+  catch(e){toast("Не вдалося зберегти файл")}
+};
+$("openFile").onclick=function(){$("fileIn").click()};
+$("fileIn").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{applyAll(sanitize(JSON.parse(r.result)));toast("Налаштування завантажено")}catch(e){toast("Файл не схожий на налаштування таймера")}};
+  r.onerror=function(){toast("Не вдалося прочитати файл")};
+  r.readAsText(f);
+};
+$("resetAll").onclick=function(){$("confirmBox").style.display="flex"};
+$("noReset").onclick=function(){$("confirmBox").style.display="none"};
+$("yesReset").onclick=function(){$("confirmBox").style.display="none";applyAll(sanitize(null));toast("Налаштування скинуто до початкових")};
+
+applyUI();fsUpdate();
+})();
+</script>
+<script>
+(function(){var t=document.getElementById("panelToggle"),b=document.body;
+function sync(){t.setAttribute("aria-expanded",b.classList.contains("panel-open"))}
+t.addEventListener("click",function(){b.classList.toggle("panel-open");sync()});
+document.getElementById("startBtn").addEventListener("click",function(){b.classList.remove("panel-open");sync()});
+new MutationObserver(function(){if(!b.classList.contains("running")&&b.classList.contains("panel-open")){b.classList.remove("panel-open");sync()}}).observe(b,{attributes:true,attributeFilter:["class"]});
+sync();
+})();
+</script>
+</body>
+</html>
