@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Маршрут уроку</title>
+<style>
+:root{--c:#6f4e37;--ct:#fff;--card:#FBF6F0;--field:#FFFDFA;--ln:#DCC8B0;--sand:#C69C6D;--tx:#3B2420;--mu:#6B4F45;--ok:#4F7A33;--warn:#A03020;--sh:0 10px 30px rgba(59,36,32,.12),0 2px 6px rgba(59,36,32,.06);--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Onest,Manrope,"Golos Text","Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,#F3ECE5,#EADBC8) fixed;color:var(--tx);min-height:100vh;display:flex;flex-direction:column;font-size:clamp(16px,1.6vw,22px);line-height:1.45;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--c) 62%,#2a1713 38%);background:color-mix(in srgb,color-mix(in srgb,var(--c) 62%,#2a1713) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ct);padding:.55em 1em;display:flex;align-items:center;gap:.6em;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.15)}
+header h1{margin:0;font-size:1.35em;font-weight:700;letter-spacing:-.01em;flex:1;min-width:10em}
+.back-btn{display:inline-flex;align-items:center;min-height:44px;padding:.5em 1em;border:1.5px solid color-mix(in srgb,var(--ct) 55%,transparent);border-radius:12px;color:var(--ct);text-decoration:none;font-weight:600;background:transparent;transition:background .2s,border-color .2s}
+.back-btn:hover{background:rgba(255,255,255,.14);border-color:var(--ct)}
+main{flex:1;width:100%;max-width:1500px;margin:0 auto;padding:1.4em 1em;display:flex;flex-direction:column;gap:1.3em}
+button{font:inherit;font-weight:600;border:1.5px solid var(--c);background:var(--field);color:var(--c);border-radius:14px;padding:.6em 1.1em;min-height:52px;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px rgba(59,36,32,.16);background:color-mix(in srgb,var(--c) 8%,var(--field))}
+button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+button.p{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:var(--ct);box-shadow:0 4px 10px rgba(59,36,32,.22)}
+button.p:hover:not(:disabled){background:color-mix(in srgb,var(--c) 82%,#000)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+header button{background:transparent;color:var(--ct);border-color:color-mix(in srgb,var(--ct) 55%,transparent);min-height:44px}
+header button:hover:not(:disabled){background:rgba(255,255,255,.14);box-shadow:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.track{display:flex;gap:.8em;align-items:stretch;padding:1em 0}
+.st{flex:1 1 0;background:var(--card);border:1.5px solid var(--ln);border-radius:var(--r);padding:1em;display:flex;flex-direction:column;gap:.25em;transition:transform .2s,box-shadow .2s,border-color .2s;min-width:0;text-align:center;justify-content:center;box-shadow:var(--sh)}
+.st .no{width:2.1em;height:2.1em;border-radius:50%;background:#EADBC8;color:var(--tx);display:flex;align-items:center;justify-content:center;font-weight:700;margin:0 auto}
+.st b{overflow-wrap:anywhere;font-weight:650}
+.st small{color:var(--mu)}
+.st.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--ln))}
+.st.done .no{background:var(--ok);color:#fff}
+.st.cur{flex-grow:1.6;transform:scale(1.06);border:2.5px solid var(--c);background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--c) 9%,#FBF6F0));box-shadow:0 18px 40px rgba(59,36,32,.22);z-index:1}
+.st.cur .no{background:var(--c);color:var(--ct)}
+.st.cur b{font-size:1.25em}
+.st.over{border-color:var(--warn);background:linear-gradient(180deg,#fff,#F7E3DC)}
+.st.over .no{background:var(--warn);color:#fff}
+.tm{font-size:clamp(2em,5vw,4.2em);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.02em;color:var(--c)}
+.st.over .tm{color:var(--warn)}
+.status{text-align:center;color:var(--mu);min-height:1.4em;font-weight:500}
+.bar{height:1.1em;background:#E4D3BE;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(59,36,32,.18)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sand),var(--c));border-radius:999px;transition:width .3s}
+.bl{display:flex;justify-content:space-between;color:var(--mu);margin-top:.4em;gap:1em;flex-wrap:wrap;font-size:.9em}
+.ctl{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.ctl button{font-size:1.1em;flex:1 1 9em}
+.panel{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:1.6em;display:none;flex-direction:column;gap:1.1em;box-shadow:var(--sh)}
+.panel.on{display:flex}
+.panel h2{margin:0;font-size:1.2em;font-weight:700;padding-bottom:.4em;border-bottom:1px solid var(--ln)}
+.row{display:grid;grid-template-columns:1fr 6em auto auto auto;gap:.5em;align-items:center}
+.f{display:flex;gap:.7em;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number]{font:inherit;padding:.5em .8em;border:1.5px solid var(--ln);border-radius:14px;min-height:48px;width:100%;background:var(--field);color:var(--tx);transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+input[type=number]{text-align:center}
+input[type=color]{width:3.2em;height:48px;border:1.5px solid var(--ln);border-radius:14px;padding:3px;background:var(--field);cursor:pointer}
+input[type=checkbox]{width:1.4em;height:1.4em;accent-color:var(--c)}
+.sw{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ln),0 3px 8px rgba(59,36,32,.2)}
+.sw.sel{box-shadow:0 0 0 3px var(--tx),0 3px 8px rgba(59,36,32,.2)}
+label{display:flex;flex-direction:column;gap:.3em;font-weight:600;color:var(--tx);flex:1 1 14em}
+label.ck{flex-direction:row;align-items:center;flex:0 0 auto}
+.tpl{display:flex;gap:.6em;align-items:center;justify-content:space-between;border:1px solid var(--ln);background:var(--field);border-radius:14px;padding:.5em .8em;margin-top:.5em;flex-wrap:wrap}
+#cf,#toast{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:9;max-width:92vw;border-radius:16px;padding:.9em 1.3em;box-shadow:0 14px 40px rgba(59,36,32,.35)}
+#cf{bottom:1.2em;background:var(--card);border:2px solid var(--c);flex-direction:column;gap:.7em;align-items:center}
+#cf.on{display:flex}
+#toast{top:4.5em;background:var(--tx);color:#fff}
+#toast.on{display:block}
+footer{text-align:center;padding:1em;color:var(--mu);font-size:.85em;border-top:1px solid var(--ln);margin-top:.5em}
+@media(max-width:600px){
+ main{padding:.8em .6em}
+ header{padding:.5em .6em}
+ header h1{order:3;flex:1 1 100%;min-width:0;font-size:1.25em}
+ header button,.back-btn{flex:1 1 auto;justify-content:center}
+ .track{flex-direction:column}
+ .st{flex-direction:row;justify-content:flex-start;text-align:left;align-items:center;gap:.7em;flex-wrap:wrap}
+ .st .no{margin:0}
+ .st.cur{transform:none}
+ .panel{padding:1.1em}
+ .ctl{flex-direction:column}
+ .ctl button{flex:1 1 auto;width:100%}
+ .row{grid-template-columns:repeat(4,1fr)}
+ .row input[type=text]{grid-column:1/-1}
+ label{flex:1 1 100%}
+ .f>button{flex:1 1 100%}
+ .tpl{flex-direction:column;align-items:stretch}
+ .tpl .f button{flex:1 1 0}
+ #cf{width:92vw}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button:hover:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<header>
+ <a href="../index.html" class="back-btn">← На головну</a>
+ <h1 id="ttl"></h1>
+ <button id="bSet" title="Налаштування">⚙ Налаштування</button>
+ <button id="bFs">⛶ Повний екран</button>
+</header>
+<main>
+ <div class="track" id="track" aria-live="polite"></div>
+ <div class="status" id="status"></div>
+ <div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="bl"><span id="pl">Прогрес уроку</span><span id="pr"></span></div>
+ </div>
+ <div class="ctl">
+  <button class="p" id="bStart">▶ Почати урок</button>
+  <button class="p" id="bNext">⏭ Наступний етап</button>
+  <button id="bPause">⏸ Пауза</button>
+  <button id="bPlus">+1 хв</button>
+  <button id="bEdit">✎ Редагувати</button>
+ </div>
+
+ <section class="panel" id="pEdit">
+  <h2>Редагування маршруту</h2>
+  <div id="rows" style="display:flex;flex-direction:column;gap:.5em"></div>
+  <div class="f"><button id="bAdd">+ Додати етап</button></div>
+  <h2>Шаблони</h2>
+  <div class="f"><label>Назва шаблону<input type="text" id="tn" maxlength="60" placeholder="Наприклад: Урок-практикум"></label><button class="p" id="bSaveT">Зберегти як шаблон</button></div>
+  <div id="tpls"></div>
+ </section>
+
+ <section class="panel" id="pSet">
+  <h2>Налаштування</h2>
+  <div class="f"><label>Заголовок<input type="text" id="sTitle" maxlength="60"></label><label>Підпис унизу<input type="text" id="sTag" maxlength="100"></label></div>
+  <div><b>Основний колір</b>
+   <div class="f" style="margin-top:.4em" id="sw"></div>
+   <div class="f" style="margin-top:.5em"><label class="ck">Власний колір: <input type="color" id="sCol"></label>
+   <label class="ck"><input type="checkbox" id="sSnd"> Звуковий сигнал</label></div>
+  </div>
+  <div class="f"><button id="bSt">✎ Редагувати етапи</button></div>
+  <div class="f">
+   <button id="bExp">Зберегти налаштування у файл</button>
+   <button id="bImp">Відкрити з файлу</button>
+   <button id="bRst">Скинути до початкових</button>
+   <input type="file" id="fi" accept=".json,application/json" hidden>
+  </div>
+ </section>
+</main>
+<footer id="tag"></footer>
+<div id="cf" role="alertdialog"><span id="cfm"></span><div class="f"><button class="p" id="cfy">Так</button><button id="cfn">Ні</button></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var DEF={title:'Маршрут уроку',color:'#6f4e37',tag:'Автор: Неумитий Володимир+Claude',sound:true,
+ stages:[{n:'Розминка',m:5},{n:'Нова тема',m:15},{n:'Практика в групах',m:15},{n:'Підсумок і рефлексія',m:10}]};
+var COLS=[['Кавовий','#6f4e37'],['Синій','#1f5fa8'],['Зелений','#2e7d4f'],['Бордовий','#9b2c3d'],['Фіолетовий','#6a45a0'],['Графіт','#37474f']];
+var $=function(i){return document.getElementById(i)};
+function ld(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function clean(o){
+ var s=clone(DEF);
+ if(o&&typeof o==='object'){
+  if(typeof o.title==='string')s.title=o.title;
+  if(typeof o.tag==='string')s.tag=o.tag;
+  if(/^#[0-9a-f]{6}$/i.test(o.color))s.color=o.color;
+  if(typeof o.sound==='boolean')s.sound=o.sound;
+  if(Array.isArray(o.stages)){
+   var a=o.stages.filter(function(x){return x&&typeof x.n==='string'}).map(function(x){var m=Math.round(+x.m);return{n:x.n.slice(0,80),m:m>=1&&m<=300?m:5}});
+   if(a.length)s.stages=a;
+  }
+ }
+ return s;
+}
+var S=clean(ld('lr_state')),T=Array.isArray(ld('lr_tpl'))?ld('lr_tpl').filter(function(t){return t&&typeof t.name==='string'&&Array.isArray(t.stages)}):[];
+var R={st:'idle',i:0,acc:0,t0:0,ex:[],fired:false};
+function save(){sv('lr_state',S);sv('lr_tpl',T)}
+function now(){return Date.now()}
+function pl(i){return (S.stages[i].m+(R.ex[i]||0))*60000}
+function cur(){return R.acc+(R.st==='run'?now()-R.t0:0)}
+function fmt(ms){var neg=ms<0;ms=Math.abs(ms);var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (neg?'+':'')+m+':'+(s<10?'0':'')+s}
+var toastT;
+function toast(t){var e=$('toast');e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(function(){e.className=''},2800)}
+var cb=null;
+function ask(m,f){$('cfm').textContent=m;cb=f;$('cf').className='on'}
+$('cfy').onclick=function(){$('cf').className='';var f=cb;cb=null;if(f)f()};
+$('cfn').onclick=function(){$('cf').className='';cb=null};
+
+var AC=null;
+function beep(){
+ if(!S.sound)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  [[660,0],[880,.35]].forEach(function(p){
+   var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+p[1];
+   o.type='sine';o.frequency.value=p[0];o.connect(g);g.connect(AC.destination);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.9);
+   o.start(t);o.stop(t+1);
+  });
+ }catch(e){}
+}
+
+function lum(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (.299*r+.587*g+.114*b)/255}
+function theme(){
+ var r=document.documentElement.style;
+ r.setProperty('--c',S.color);
+ r.setProperty('--ct',lum(S.color)>.6?'#1b1b1b':'#ffffff');
+ $('ttl').textContent=S.title;document.title=S.title;
+ $('tag').textContent=S.tag;
+ $('sCol').value=S.color;
+ var sw=$('sw');sw.innerHTML='';
+ COLS.forEach(function(c){
+  var b=document.createElement('button');b.className='sw'+(c[1]===S.color?' sel':'');b.style.background=c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);
+  b.onclick=function(){S.color=c[1];save();theme()};sw.appendChild(b);
+ });
+}
+
+function track(){
+ var t=$('track');t.innerHTML='';
+ S.stages.forEach(function(s,i){
+  var d=document.createElement('div'),active=R.st!=='idle',isCur=active&&i===R.i&&R.st!=='done',done=(active&&i<R.i)||R.st==='done';
+  d.className='st'+(done?' done':'')+(isCur?' cur':'');
+  var no=document.createElement('span');no.className='no';no.textContent=done?'✓':String(i+1);
+  var b=document.createElement('b');b.textContent=s.n;
+  var sm=document.createElement('small');sm.textContent=(s.m+(R.ex[i]||0))+' хв';
+  d.appendChild(no);d.appendChild(b);d.appendChild(sm);
+  if(isCur){var tm=document.createElement('div');tm.className='tm';tm.id='tm';d.appendChild(tm);d.id='curSt'}
+  t.appendChild(d);
+ });
+ btns();tick();
+}
+function btns(){
+ var run=R.st==='run',pa=R.st==='pause',idle=R.st==='idle'||R.st==='done',last=R.i===S.stages.length-1;
+ $('bStart').disabled=!idle;$('bStart').textContent=R.st==='done'?'▶ Почати знову':'▶ Почати урок';
+ $('bNext').disabled=idle;$('bNext').textContent=last?'🏁 Завершити урок':'⏭ Наступний етап';
+ $('bPause').disabled=idle;$('bPause').textContent=pa?'▶ Продовжити':'⏸ Пауза';
+ $('bPlus').disabled=idle;
+}
+function tick(){
+ var n=S.stages.length,tot=0,i;
+ for(i=0;i<n;i++)tot+=pl(i);
+ var el=0,st=$('status'),c=0;
+ if(R.st==='idle'){st.textContent='Натисніть «Почати урок»';$('pb').style.width='0%';$('pr').textContent='Усього '+fmt(tot);return}
+ if(R.st==='done'){st.textContent='Урок завершено. Дякуємо!';$('pb').style.width='100%';$('pr').textContent='100%';return}
+ c=cur();
+ for(i=0;i<R.i;i++)el+=pl(i);
+ el+=Math.min(c,pl(R.i));
+ if(R.st==='run'&&!R.fired&&c>=pl(R.i)){R.fired=true;beep()}
+ var over=c>=pl(R.i),e=$('curSt');
+ if(e)e.className='st cur'+(over?' over':'');
+ var tm=$('tm');if(tm)tm.textContent=fmt(pl(R.i)-c);
+ st.textContent=over?'Час етапу вичерпано. Перейдіть далі кнопкою.':(R.st==='pause'?'Пауза':'Етап '+(R.i+1)+' із '+n);
+ var p=tot?Math.round(el/tot*100):0;
+ $('pb').style.width=p+'%';
+ $('pr').textContent=fmt(el)+' / '+fmt(tot)+' ('+p+'%)';
+}
+
+$('bStart').onclick=function(){R={st:'run',i:0,acc:0,t0:now(),ex:[],fired:false};try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}track()};
+$('bPause').onclick=function(){
+ if(R.st==='run'){R.acc=cur();R.st='pause'}
+ else if(R.st==='pause'){R.t0=now();R.st='run'}
+ btns();tick();
+};
+$('bNext').onclick=function(){
+ if(R.st==='idle'||R.st==='done')return;
+ if(R.i<S.stages.length-1){R.i++;R.acc=0;R.t0=now();R.fired=false}else{R.st='done'}
+ track();
+};
+$('bPlus').onclick=function(){
+ if(R.st==='idle'||R.st==='done')return;
+ R.ex[R.i]=(R.ex[R.i]||0)+1;R.fired=cur()>=pl(R.i);track();toast('Додано 1 хвилину');
+};
+function panel(id){
+ var p=$(id),on=!p.classList.contains('on');
+ $('pEdit').classList.remove('on');$('pSet').classList.remove('on');
+ if(on){p.classList.add('on');p.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ if(on&&id==='pEdit'){rows();tpls()}
+}
+$('bEdit').onclick=function(){panel('pEdit')};
+$('bSet').onclick=function(){
+ panel('pSet');$('sTitle').value=S.title;$('sTag').value=S.tag;$('sSnd').checked=S.sound;
+};
+$('bSt').onclick=function(){$('pSet').classList.remove('on');$('pEdit').classList.add('on');rows();tpls();$('pEdit').scrollIntoView({behavior:'smooth'})};
+$('sTitle').oninput=function(){S.title=this.value;save();theme()};
+$('sTag').oninput=function(){S.tag=this.value;save();theme()};
+$('sCol').oninput=function(){S.color=this.value;save();theme()};
+$('sSnd').onchange=function(){S.sound=this.checked;save();if(S.sound)beep()};
+$('bFs').onclick=function(){
+ try{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+ }catch(e){toast('Повноекранний режим недоступний')}
+};
+
+function fix(){if(R.i>=S.stages.length)R.i=S.stages.length-1;R.ex.length=Math.min(R.ex.length,S.stages.length)}
+function mk(t,x,f,tt){var b=document.createElement('button');b.textContent=t;b.onclick=f;if(tt)b.title=tt;return b}
+function rows(){
+ var w=$('rows');w.innerHTML='';
+ S.stages.forEach(function(s,i){
+  var r=document.createElement('div');r.className='row';
+  var a=document.createElement('input');a.type='text';a.value=s.n;a.maxLength=80;a.setAttribute('aria-label','Назва етапу');
+  a.oninput=function(){s.n=a.value;save();track()};
+  var m=document.createElement('input');m.type='number';m.min=1;m.max=300;m.value=s.m;m.setAttribute('aria-label','Хвилин');
+  m.oninput=function(){var v=Math.round(+m.value);if(v>=1&&v<=300){s.m=v;save();track()}};
+  m.onblur=function(){m.value=s.m};
+  r.appendChild(a);r.appendChild(m);
+  r.appendChild(mk('↑',0,function(){mv(i,-1)},'Вгору'));
+  r.appendChild(mk('↓',0,function(){mv(i,1)},'Вниз'));
+  r.appendChild(mk('✕',0,function(){
+   if(S.stages.length<2){toast('Потрібен хоча б один етап');return}
+   S.stages.splice(i,1);R.ex.splice(i,1);fix();save();rows();track();
+  },'Видалити'));
+  w.appendChild(r);
+ });
+}
+function mv(i,d){
+ var j=i+d;if(j<0||j>=S.stages.length)return;
+ var t=S.stages[i];S.stages[i]=S.stages[j];S.stages[j]=t;
+ var e=R.ex[i];R.ex[i]=R.ex[j];R.ex[j]=e;
+ if(R.st!=='idle'&&R.st!=='done'){if(R.i===i)R.i=j;else if(R.i===j)R.i=i}
+ save();rows();track();
+}
+$('bAdd').onclick=function(){S.stages.push({n:'Новий етап',m:5});save();rows();track()};
+
+function tpls(){
+ var w=$('tpls');w.innerHTML='';
+ if(!T.length){w.textContent='Збережених шаблонів ще немає.';return}
+ T.forEach(function(t,i){
+  var d=document.createElement('div');d.className='tpl';
+  var s=document.createElement('span');
+  var tot=t.stages.reduce(function(a,x){return a+x.m},0);
+  s.textContent=t.name+' ('+t.stages.length+' етапів, '+tot+' хв)';
+  var g=document.createElement('div');g.className='f';
+  g.appendChild(mk('Обрати',0,function(){
+   var c=clean({stages:t.stages});S.stages=c.stages;R={st:'idle',i:0,acc:0,t0:0,ex:[],fired:false};
+   save();rows();track();toast('Шаблон «'+t.name+'» застосовано');
+  }));
+  g.appendChild(mk('Видалити',0,function(){ask('Видалити шаблон «'+t.name+'»?',function(){T.splice(i,1);save();tpls()})}));
+  d.appendChild(s);d.appendChild(g);w.appendChild(d);
+ });
+}
+$('bSaveT').onclick=function(){
+ var n=$('tn').value.trim();
+ if(!n){toast('Введіть назву шаблону');return}
+ var snap=clone(S.stages),k=-1;
+ T.forEach(function(t,i){if(t.name===n)k=i});
+ function go(){if(k>=0)T[k]={name:n,stages:snap};else T.push({name:n,stages:snap});save();tpls();$('tn').value='';toast('Шаблон збережено')}
+ if(k>=0)ask('Шаблон з такою назвою вже є. Замінити?',go);else go();
+};
+
+$('bExp').onclick=function(){
+ try{
+  var b=new Blob([JSON.stringify({settings:S,templates:T},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='marshrut-uroku.json';
+  document.body.appendChild(a);a.click();a.remove();toast('Файл збережено');
+ }catch(e){toast('Не вдалося зберегти файл')}
+};
+$('bImp').onclick=function(){$('fi').click()};
+$('fi').onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var o=JSON.parse(r.result);
+   S=clean(o.settings||o);
+   if(Array.isArray(o.templates))T=o.templates.filter(function(t){return t&&typeof t.name==='string'&&Array.isArray(t.stages)});
+   R={st:'idle',i:0,acc:0,t0:0,ex:[],fired:false};
+   save();theme();track();rows();tpls();
+   $('sTitle').value=S.title;$('sTag').value=S.tag;$('sSnd').checked=S.sound;
+   toast('Налаштування завантажено');
+  }catch(e){toast('Файл не вдалося прочитати')}
+ };
+ r.readAsText(f);this.value='';
+};
+$('bRst').onclick=function(){
+ ask('Скинути всі налаштування та маршрут до початкових? Шаблони залишаться.',function(){
+  S=clean(null);R={st:'idle',i:0,acc:0,t0:0,ex:[],fired:false};
+  save();theme();track();rows();
+  $('sTitle').value=S.title;$('sTag').value=S.tag;$('sSnd').checked=S.sound;
+  toast('Скинуто до початкових');
+ });
+};
+
+theme();track();
+setInterval(tick,250);
+document.addEventListener('visibilitychange',tick);
+})();
+</script>
+</body>
+</html>
