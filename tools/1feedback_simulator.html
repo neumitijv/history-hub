@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Симулятор зворотного зв'язку</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== ТОКЕНИ ===== */
+  :root {
+    --bg-1: #F3ECE5;
+    --bg-2: #EADBC8;
+    --card: #FBF6F0;
+    --field: #FFFDFA;
+    --line: #DCC8B0;
+    --accent: #A0522D;
+    --accent-dark: #7F3F20;
+    --sand: #C69C6D;
+    --sand-soft: #F3E6D3;
+    --sand-ink: #5A3F1E;
+    --ink: #3B2420;
+    --ink-soft: #6B4F45;
+    --ok: #4F7A33;
+    --ok-bg: #EAF2E1;
+    --ok-ink: #2E4D1B;
+    --bad: #A03020;
+    --bad-bg: #FAE8E3;
+    --bad-ink: #7A2316;
+    --shadow: 0 14px 40px rgba(59,36,32,0.12), 0 2px 8px rgba(59,36,32,0.06);
+    --font: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --topbar-h: 60px;
+
+    /* Сумісність зі змінними, які використовує JS (інлайнові стилі) */
+    --neon: var(--accent);
+    --text-dim: var(--ink-soft);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: #EFE3D3;
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%) fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select { font-family: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-dark);
+    outline-offset: 3px;
+  }
+
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ===== ШАПКА (закріплена) ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(59,36,32,0.88);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    border: 1.5px solid rgba(243,236,229,0.5);
+    border-radius: 12px;
+    color: #F3ECE5;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover { background: rgba(243,236,229,0.12); border-color: #F3ECE5; }
+  .back-btn:active { background: rgba(243,236,229,0.2); }
+  .topbar .back-btn:focus-visible { outline-color: #E6CBA6; }
+
+  /* ===== ЗАГОЛОВОК ЕКРАНА ===== */
+  .app-header {
+    text-align: center;
+    padding: 32px 0 18px;
+  }
+  .app-title {
+    font-size: clamp(1.45rem, 4.6vw, 2rem);
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .app-subtitle {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* ===== РЕЄСТРАЦІЯ ===== */
+  #screen-register {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 20px 40px;
+    min-height: calc(100vh - var(--topbar-h));
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #screen-register.active { display: flex; }
+
+  .register-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+  .register-card h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .register-card p {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    margin-bottom: 26px;
+  }
+
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 16px;
+    background: var(--field);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input::placeholder { color: #7E6358; opacity: 1; }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(160,82,45,0.18);
+  }
+  .form-group select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 46px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M1.5 1.5 8 8l6.5-6.5' fill='none' stroke='%23A0522D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px 10px;
+  }
+  .form-group select option { background: #FFFDFA; color: #3B2420; }
+
+  /* ===== КНОПКИ ===== */
+  .btn-primary, .btn-check, .btn-restart {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 20px;
+    background: linear-gradient(180deg, #AD5B35 0%, #A0522D 55%, #8E4626 100%);
+    border: none;
+    border-radius: 14px;
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 8px 18px rgba(160,82,45,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .btn-primary { margin-top: 8px; }
+  .btn-check { margin-top: 12px; }
+  .btn-restart { margin-top: 14px; }
+  .btn-primary:hover, .btn-check:hover:not(:disabled), .btn-restart:hover {
+    background: linear-gradient(180deg, #8A4526 0%, #7F3F20 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(127,63,32,0.32), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .btn-primary:active, .btn-check:active:not(:disabled), .btn-restart:active, .btn-next:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgba(127,63,32,0.28);
+  }
+  .btn-primary:disabled, .btn-check:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-next {
+    display: none;
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 20px;
+    background: linear-gradient(180deg, #4A302B 0%, #3B2420 100%);
+    border: none;
+    border-radius: 14px;
+    color: #FBF6F0;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 8px 18px rgba(59,36,32,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .btn-next:hover { background: linear-gradient(180deg, #5A3B34 0%, #4A302B 100%); transform: translateY(-1px); }
+
+  .error-msg {
+    background: var(--bad-bg);
+    border: 1.5px solid rgba(160,48,32,0.4);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--bad-ink);
+    margin-top: 16px;
+    display: none;
+  }
+
+  /* ===== ЕКРАН ТЕСТУ ===== */
+  #screen-quiz {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 48px;
+    min-height: calc(100vh - var(--topbar-h));
+  }
+
+  .score-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .score-chip {
+    background: var(--sand-soft);
+    border: 1px solid var(--line);
+    border-radius: 50px;
+    padding: 7px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .timer-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-icon { font-size: 1rem; }
+
+  .progress-bar-wrap {
+    background: rgba(59,36,32,0.10);
+    border-radius: 50px;
+    height: 10px;
+    margin: 14px 0 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--sand), var(--accent));
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    text-align: right;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  .situation-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sand-soft);
+    border: 1px solid var(--line);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sand-ink);
+    margin-bottom: 16px;
+  }
+  .situation-badge .badge-icon { font-size: 1rem; }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    animation: cardIn 0.3s ease;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-type-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 22px;
+  }
+
+  .context-box {
+    background: var(--sand-soft);
+    border-left: 4px solid var(--sand);
+    border-radius: 0 14px 14px 0;
+    padding: 14px 18px;
+    font-size: 1rem;
+    color: var(--ink);
+    font-style: italic;
+    margin-bottom: 22px;
+    line-height: 1.55;
+  }
+
+  /* ВАРІАНТИ */
+  .options-grid { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    width: 100%;
+    min-height: 52px;
+    text-align: left;
+    padding: 14px 18px;
+    background: var(--field);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    line-height: 1.45;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #FBF1E3;
+    border-color: var(--sand);
+    transform: translateY(-1px);
+  }
+  /* стан «вибрано» (JS ставить інлайновий стиль із 2px рамкою) */
+  .option-btn[style*="2px solid"] {
+    background: #F6E4D2 !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 4px rgba(160,82,45,0.15);
+  }
+  .option-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok-ink);
+  }
+  .option-btn.wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+    color: var(--bad-ink);
+  }
+  .option-btn.reveal {
+    background: #F6EAD6;
+    border-color: var(--sand);
+    color: var(--sand-ink);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  /* Тип 3 */
+  .text-input-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .words-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .word-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    background: var(--sand-soft);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    user-select: none;
+  }
+  .word-chip:hover { background: #F0DEC4; border-color: var(--sand); transform: translateY(-1px); }
+  .word-chip.used { opacity: 0.45; pointer-events: none; text-decoration: line-through; }
+
+  .question-builder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 64px;
+    background: var(--field);
+    border: 2px dashed var(--sand);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    align-items: center;
+  }
+  .question-builder .built-word {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    background: linear-gradient(180deg, #AD5B35 0%, #A0522D 100%);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .question-builder .built-word:hover { transform: translateY(-1px); background: var(--accent-dark); }
+  .builder-hint { color: var(--ink-soft); font-size: 0.95rem; font-style: italic; }
+
+  .structure-guide {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .struct-part {
+    background: #F1E3CF;
+    border: 1px solid var(--line);
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--sand-ink);
+  }
+
+  .t3-instruction {
+    background: var(--sand-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  /* ЗВОРОТНИЙ ЗВ'ЯЗОК: відповідь окремо від пояснення */
+  .feedback-box {
+    display: none;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+    margin-top: 18px;
+    color: var(--ink);
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct {
+    background: var(--ok-bg);
+    border: 1.5px solid rgba(79,122,51,0.4);
+  }
+  .feedback-box.wrong {
+    background: var(--bad-bg);
+    border: 1.5px solid rgba(160,48,32,0.4);
+  }
+  .feedback-box.correct .fb-verdict { color: var(--ok-ink); }
+  .feedback-box.wrong .fb-verdict { color: var(--bad-ink); }
+  .fb-verdict { font-weight: 800; }
+  .fb-text {
+    display: block;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(59,36,32,0.15);
+  }
+  .feedback-icon { font-size: 1.25rem; margin-right: 6px; }
+
+  .clear-btn {
+    min-height: 44px;
+    background: transparent;
+    border: 1.5px solid rgba(160,48,32,0.45);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--bad);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .clear-btn:hover { background: var(--bad-bg); }
+
+  /* ===== РЕЗУЛЬТАТИ ===== */
+  #screen-result {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    min-height: calc(100vh - var(--topbar-h));
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  #screen-result.active { display: flex; }
+
+  .result-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    margin-top: 8px;
+    text-align: center;
+    animation: cardIn 0.35s ease;
+  }
+  .result-emoji { font-size: 4rem; line-height: 1.1; margin-bottom: 12px; display: block; }
+  .result-name {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .result-class {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .result-score-big {
+    font-size: 3.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-score-label {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--sand-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 12px;
+  }
+  .stat-box .stat-val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .stat-box .stat-lbl {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .result-message {
+    background: #F6EAD6;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .result-breakdown {
+    width: 100%;
+    text-align: left;
+    margin-top: 24px;
+  }
+  .result-breakdown h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .breakdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .breakdown-item .bi-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+  .breakdown-item .bi-type { flex: 1; color: var(--ink-soft); }
+  .breakdown-item .bi-score { color: var(--ok); font-weight: 800; }
+
+  .result-html-export {
+    background: var(--ok-bg);
+    border: 1px solid rgba(79,122,51,0.4);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ok-ink);
+    text-align: center;
+  }
+
+  .attempts-warning {
+    background: var(--bad-bg);
+    border: 1.5px solid rgba(160,48,32,0.4);
+    border-radius: 16px;
+    padding: 20px 24px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .attempts-warning h3 {
+    font-size: 1.1rem;
+    color: var(--bad-ink);
+    margin-bottom: 8px;
+  }
+  .attempts-warning p { color: var(--ink-soft); font-size: 0.95rem; }
+
+  .result-school { margin-bottom: 4px; font-weight: 600; color: var(--ink); }
+
+  /* ===== ПІДВАЛ ===== */
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 32px;
+  }
+  .footer-credit {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== АДАПТИВНІСТЬ ===== */
+  @media (max-width: 600px) {
+    :root { --topbar-h: 58px; }
+    .topbar { padding: 7px 12px; }
+    .app-header { padding: 24px 0 14px; }
+    #screen-register, #screen-quiz, #screen-result { padding-left: 16px; padding-right: 16px; }
+    .site-footer { padding-left: 16px; padding-right: 16px; }
+    .register-card { padding: 26px 20px; }
+    .question-card { padding: 22px 18px; }
+    .result-card { padding: 26px 18px; }
+    .result-score-big { font-size: 3rem; }
+    .result-stats { grid-template-columns: 1fr; gap: 12px; }
+    .question-text { font-size: 1.08rem; }
+  }
+  @media (max-width: 480px) {
+    .register-card { padding: 24px 18px; }
+    .question-card { padding: 20px 16px; }
+    .result-card { padding: 24px 18px; }
+    .result-score-big { font-size: 2.8rem; }
+    .score-strip { flex-wrap: wrap; }
+  }
+
+  /* ===== ДОСТУПНІСТЬ: зменшений рух ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    .btn-primary:hover, .btn-check:hover, .btn-restart:hover, .btn-next:hover,
+    .option-btn:hover, .word-chip:hover, .question-builder .built-word:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="back-btn">← На головну</a>
+</header>
+
+<!-- ===== REGISTRATION SCREEN ===== -->
+<div id="screen-register" class="screen active">
+  <div class="app-header">
+    <div class="app-title">💬 ЗВОРОТНИЙ ЗВ'ЯЗОК</div>
+    <div class="app-subtitle">Симулятор навичок · 7 клас</div>
+  </div>
+  <div class="register-card">
+    <h2>👤 Реєстрація</h2>
+    <p>Введи свої дані, щоб почати симулятор</p>
+    <div class="form-group">
+      <label>Прізвище</label>
+      <input type="text" id="inp-lastname" placeholder="Наприклад: Коваленко">
+    </div>
+    <div class="form-group">
+      <label>Ім'я</label>
+      <input type="text" id="inp-firstname" placeholder="Наприклад: Олексій">
+    </div>
+    <div class="form-group">
+      <label>Школа</label>
+      <input type="text" id="inp-school" placeholder="Наприклад: Гімназія №5">
+    </div>
+    <div class="form-group">
+      <label>Клас</label>
+      <select id="inp-class">
+        <option value="">— Обери клас —</option>
+        <option>7</option>
+        <option>7-А</option><option>7-Б</option><option>7-В</option><option>7-Г</option>
+        <option>7-Д</option><option>7-Е</option><option>7-Є</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="startSimulator()">🚀 Розпочати симулятор</button>
+    <div class="error-msg" id="reg-error"></div>
+  </div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="screen-quiz" class="screen">
+  <div class="app-header">
+    <div class="app-title">💬 ЗВОРОТНИЙ ЗВ'ЯЗОК</div>
+  </div>
+  <div class="score-strip">
+    <div class="score-chip">⭐ <span id="score-display">0</span> / 12</div>
+    <div class="timer-strip">
+      <span class="timer-icon">⏱</span>
+      <span id="timer-display">00:00</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progress-label">Ситуація 0 з 12</div>
+  <div id="situation-badge" class="situation-badge">
+    <span class="badge-icon">🔍</span>
+    <span id="badge-text">Тип 1</span>
+  </div>
+  <div class="question-card" id="question-card">
+    <!-- Dynamically filled -->
+  </div>
+  <button class="btn-check" id="btn-check" onclick="checkAnswer()" disabled>✅ Перевірити</button>
+  <button class="btn-next" id="btn-next" onclick="nextSituation()">➡️ Наступна ситуація</button>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="screen-result" class="screen">
+  <div class="app-header">
+    <div class="app-title">💬 ЗВОРОТНИЙ ЗВ'ЯЗОК</div>
+    <div class="app-subtitle">Результати проходження</div>
+  </div>
+  <div class="result-card" id="result-card">
+    <!-- Dynamically filled -->
+  </div>
+  <button class="btn-restart" onclick="goToRegister()">🔄 Спробувати ще раз</button>
+</div>
+
+<footer class="site-footer">
+  <p class="footer-credit">Авторство: Володимир Неумитий + Claude</p>
+</footer>
+
+<script>
+// ===================================================
+//  DATABASE
+// ===================================================
+
+const DB = {
+  type1: [ // Визначення виду зворотного зв'язку (40 ситуацій)
+    { ctx: "Під час уроку математики Іванко сказав: 'Я розумію матеріал, але можу ще раз запитати?'", q: "Який вид зворотного зв'язку використав Іванко?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Фраза «Я розумію» + уточнення — ознаки активного зворотного зв'язку." },
+    { ctx: "Оля переглянула відео в TikTok та поставила 🔥 і 💯 під ним.", q: "Який вид зворотного зв'язку використала Оля?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Емодзі-реакції — типова ознака цифрового зворотного зв'язку." },
+    { ctx: "Максим читав повідомлення друга, але так і не відповів. Прочитав — і тиша.", q: "Який вид зворотного зв'язку продемонстрував Максим?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Ігнорування (ghosting) — це деструктивний зворотний зв'язок." },
+    { ctx: "Під час презентації Катя кивала головою та посміхалась доповідачу.", q: "Який вид зворотного зв'язку показала Катя?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Кивок і посмішка — ознаки пасивного зворотного зв'язку." },
+    { ctx: "Антон відповів на критику: 'Ти завжди все перекручуєш, тебе ніхто не слухає!'", q: "Який вид зворотного зв'язку використав Антон?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Перекручування слів та токсичні коментарі — деструктивний зворотний зв'язок." },
+    { ctx: "Дарина поставила репост на публікацію про захист природи у своєму Instagram.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Репост — типова форма цифрового зворотного зв'язку." },
+    { ctx: "Учитель запитав: 'Є питання?' — Дмитро мовчки подивився у вікно.", q: "Яким є зворотний зв'язок Дмитра?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Погляд у бік (невербальна реакція без відповіді) — пасивний зворотний зв'язок." },
+    { ctx: "Аня написала розгорнутий коментар під відео: 'Цікавий погляд! Я думала інакше, але твої аргументи переконали мене, тому що...'", q: "Який вид зворотного зв'язку показала Аня?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Розгорнута відповідь + аргументація — ознаки активного зворотного зв'язку." },
+    { ctx: "Богдан поставив «лайк» під постом друга.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Лайк — форма цифрового зворотного зв'язку в соцмережах." },
+    { ctx: "Соня сказала сестрі: 'Розкажи докладніше, що саме тебе турбує.'", q: "Який вид зворотного зв'язку продемонструвала Соня?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Уточнення та заохочення до розмови — активний зворотний зв'язок." },
+    { ctx: "Під час гри в CS:GO тімейт написав у чаті: 'Ти взагалі вмієш грати? Нуб!'", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Токсичний коментар — деструктивний зворотний зв'язок." },
+    { ctx: "Тренер пояснив вправу, і Роман серйозно дивився на нього, ніяк не реагуючи зовні.", q: "Яким є зворотний зв'язок Романа?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Погляд без реакції — пасивний зворотний зв'язок." },
+    { ctx: "Ліза відповіла на повідомлення: 'Так, я все зрозуміла! А навіщо ми туди йдемо?'", q: "Який вид зворотного зв'язку показала Ліза?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Підтвердження ('Так') + уточнення — активний зворотний зв'язок." },
+    { ctx: "Вася переглянув Stories друга, але нічого не написав.", q: "Який вид зворотного зв'язку це?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Перегляд без реакції — пасивний зворотний зв'язок (не деструктивний, оскільки він це бачив)." },
+    { ctx: "Юля написала під відео на YouTube повний аналіз з прикладами та власними висновками.", q: "Який вид зворотного зв'язку показала Юля?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Аналіз і розгорнута відповідь у коментарі — активний зворотний зв'язок." },
+    { ctx: "Клас мовчав, коли вчителька питала, чи є запитання. Кілька учнів відвернулись.", q: "Який вид зворотного зв'язку це?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Мовчання + мова тіла — пасивний зворотний зв'язок." },
+    { ctx: "Андрій отримав критику щодо малюнку і відповів: 'Я нічого такого не казав, ти все вигадуєш!'", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Перекручування слів — деструктивний зворотний зв'язок." },
+    { ctx: "Марина зробила реакцію ❤️ на повідомлення в телеграмі.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Емодзі-реакція в месенджері — цифровий зворотний зв'язок." },
+    { ctx: "Учень сказав: 'Так, я чую тебе. Ти маєш на увазі, що завдання треба здати до п'ятниці?'", q: "Який вид зворотного зв'язку це?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Підтвердження + перефразовування — активний зворотний зв'язок." },
+    { ctx: "Кирило прочитав повідомлення про зустріч і поставив статус 'Переглянуто' та зник.", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Свідоме ігнорування (ghosting) — деструктивний зворотний зв'язок." },
+    { ctx: "Таня поставила 😂 під мемом у шкільному чаті.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Емодзі — цифровий зворотний зв'язок." },
+    { ctx: "Під час розмови Сашко кивав головою щоразу, коли друг щось говорив.", q: "Який вид зворотного зв'язку це?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Кивок — невербальна реакція, пасивний зворотний зв'язок." },
+    { ctx: "Гравець у Minecraft написав у чаті: 'Де твоя база? Можемо разом будувати?'", q: "Який вид зворотного зв'язку показав гравець?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Уточнення та пропозиція — активний зворотний зв'язок." },
+    { ctx: "Надя отримала довге повідомлення від подруги, але не відповіла і заблокувала її.", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Блокування + ігнорування — деструктивний зворотний зв'язок." },
+    { ctx: "Батько слухав розповідь сина і час від часу казав: 'Угу', 'Розумію'.", q: "Який вид зворотного зв'язку показав батько?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Слова підтвердження ('Угу', 'Розумію') — активний зворотний зв'язок." },
+    { ctx: "Під публікацією зявився коментар: 'Ти тут нічого не розумієш, йди вчитись!'", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Токсичний коментар — деструктивний зворотний зв'язок." },
+    { ctx: "Іра поділилась постом про кліматичні зміни у себе на сторінці з підписом 'Важливо знати!'", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Репост з коментарем — цифровий зворотний зв'язок." },
+    { ctx: "Учень дивився на дошку, не реагуючи на слова вчителя — ні жодного руху.", q: "Який вид зворотного зв'язку це?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Погляд без реакції — пасивний зворотний зв'язок." },
+    { ctx: "Тімур написав у Discord: 'Зачекай, я не зрозумів — ти кажеш, що гра вийшла вже цього тижня?'", q: "Який вид зворотного зв'язку це?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Уточнення — ознака активного зворотного зв'язку." },
+    { ctx: "Злата прочитала агресивний коментар під своїм відео і написала у відповідь: 'Спасибі за зворотний зв'язок 🙂'", q: "Злата відповіла активним зв'язком, а що в неї під відео?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Агресивний коментар під відео — це деструктивний зворотний зв'язок від іншого користувача." },
+    { ctx: "Вікторія підписалась на сторінку улюбленого блогера та поставила сповіщення на нові пости.", q: "Який вид зворотного зв'язку найближчий до дій Вікторії?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Підписка та сповіщення — цифрова взаємодія, цифровий зворотний зв'язок." },
+    { ctx: "Іван слухав друга і час від часу посміхався, але нічого не говорив.", q: "Який вид зворотного зв'язку показав Іван?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Посмішка без слів — пасивний зворотний зв'язок." },
+    { ctx: "Гравець відповів тімейту: 'Я зрозумів твою стратегію! Ти хочеш, щоб я прикривав лівий фланг, правильно?'", q: "Який вид зворотного зв'язку це?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Перефразовування + підтвердження — активний зворотний зв'язок." },
+    { ctx: "Стрімер отримав 500 лайків під час прямого ефіру.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Лайки під стрімом — цифровий зворотний зв'язок у режимі реального часу." },
+    { ctx: "Поліна написала повідомлення другу, але він прочитав і не відповів уже три дні.", q: "Який вид зворотного зв'язку демонструє друг?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Тривале ігнорування — ghosting, деструктивний зворотний зв'язок." },
+    { ctx: "Настя відповіла на критику: 'Ти завжди перекручуєш мої слова. Я так не казала!'", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Заперечення слів і маніпуляція — деструктивний зворотний зв'язок." },
+    { ctx: "Учениця відповіла: 'Так! Я думаю, що можна розглянути ще такий варіант...'", q: "Який вид зворотного зв'язку це?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Підтвердження + пропозиція — активний зворотний зв'язок." },
+    { ctx: "Команда в чаті надіслала ❓ та 👍 після пояснення капітана.", q: "Який вид зворотного зв'язку це?", correct: 2, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Емодзі-реакції в чаті — цифровий зворотний зв'язок." },
+    { ctx: "Федір дивився на стінку під час розмови та не відповідав на жодне запитання.", q: "Який вид зворотного зв'язку це?", correct: 1, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Порожній погляд — невербальна, пасивна реакція." },
+    { ctx: "Юрко написав: 'Чекай, поясни детальніше — як ти це зробив?'", q: "Який вид зворотного зв'язку це?", correct: 0, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Уточнення — ознака активного зворотного зв'язку." },
+    { ctx: "Під постом класної руководительки з'явились масові негативні коментарі від учнів.", q: "Який вид зворотного зв'язку це?", correct: 3, options: ["Активний", "Пасивний", "Цифровий", "Деструктивний"], explain: "Токсичні коментарі — деструктивний зворотний зв'язок." },
+  ],
+
+  type2: [ // Тонкі/товсті питання (40 ситуацій)
+    { q: "Хто написав цей пост у TikTok?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Потребує короткої відповіді (ім'я) → тонке запитання." },
+    { q: "Чому автор обрав саме таку музику для свого відео?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Потребує аналізу та власних роздумів → товсте запитання." },
+    { q: "О котрій годині починається тренування?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Відповідь — конкретний час → тонке запитання." },
+    { q: "Як би ти вчинив на місці героя цього фільму?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Потребує власних роздумів і розгорнутої відповіді → товсте запитання." },
+    { q: "Тобі подобається ця пісня?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Відповідь: так або ні → тонке запитання." },
+    { q: "Які наслідки матиме це рішення для вашої команди?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Вимагає аналізу та розгорнутих роздумів → товсте запитання." },
+    { q: "Скільки учнів у вашому класі?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Конкретна цифра → тонке запитання." },
+    { q: "Що могло б змінитись у грі, якби розробники додали ще одну карту?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Вимагає уяви та аналізу → товсте запитання." },
+    { q: "Яка столиця Франції?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Однозначна відповідь → тонке запитання." },
+    { q: "Чому, на твою думку, Сервантес написав Дон Кіхота?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Вимагає аналізу та власної думки → товсте запитання." },
+    { q: "Ти грав у Roblox?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Відповідь: так або ні → тонке запитання." },
+    { q: "Як цей закон впливає на права молоді в Україні?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Вимагає аналізу та роздумів → товсте запитання." },
+    { q: "В якому році відбулась битва при Полтаві?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Конкретна дата → тонке запитання." },
+    { q: "Чому, на твою думку, стрімери стають настільки популярними серед школярів?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Аналіз явища → товсте запитання." },
+    { q: "Яка тривалість уроку фізкультури?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Числова відповідь → тонке запитання." },
+    { q: "Які наслідки матиме кліматична криза для наступного покоління?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Прогноз і аналіз → товсте запитання." },
+    { q: "Хто переміг у вчорашньому матчі?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Назва команди → тонке запитання." },
+    { q: "Як зміниться твоє ставлення до соцмереж, якщо їх заборонять для підлітків?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Вимагає рефлексії та власного погляду → товсте запитання." },
+    { q: "Якого кольору уніформа нашої збірної з футболу?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Однозначна відповідь → тонке запитання." },
+    { q: "Чому деякі школярі вважають за краще онлайн-навчання замість офлайн?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Аналіз причин → товсте запитання." },
+    { q: "Скільки днів тривають осінні канікули?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Кількість → тонке запитання." },
+    { q: "Як могла б змінитись твоя школа, якби учні самі складали розклад?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Уява + аналіз → товсте запитання." },
+    { q: "Ти підписаний на цього блогера?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Так/ні → тонке запитання." },
+    { q: "Що спільного між музикою рок і хіп-хоп?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Порівняльний аналіз → товсте запитання." },
+    { q: "Яка тривалість відео?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Числова відповідь → тонке запитання." },
+    { q: "Як вплинула пандемія на навчання школярів твого покоління?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Аналіз + рефлексія → товсте запитання." },
+    { q: "Чи є домашнє завдання на завтра?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Так/ні → тонке запитання." },
+    { q: "Чому головний герой книги прийняв саме таке рішення наприкінці?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Аналіз мотивів → товсте запитання." },
+    { q: "Скільки голів забив Мбаппе минулого сезону?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Числова відповідь → тонке запитання." },
+    { q: "Що важливіше у спорті — талант чи тренування? Поясни.", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Потребує аргументації й власної позиції → товсте запитання." },
+    { q: "Яка мова програмування використовується у грі Minecraft?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Однозначна фактична відповідь → тонке запитання." },
+    { q: "Як штучний інтелект може змінити навчання у школі за 10 років?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Прогноз та аналіз → товсте запитання." },
+    { q: "Коли вийшов перший iPhone?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Рік → тонке запитання." },
+    { q: "Як, на твою думку, музика впливає на настрій людини?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Рефлексія та аналіз → товсте запитання." },
+    { q: "Чи є вегетаріанське меню в шкільній їдальні?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Так/ні → тонке запитання." },
+    { q: "Чому одні учні легше адаптуються до нової школи, ніж інші?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Аналіз причин → товсте запитання." },
+    { q: "Хто озвучував персонажа у мультфільмі?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Ім'я → тонке запитання." },
+    { q: "Чим відрізняється дружба онлайн від дружби в реальному житті?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Порівняльний аналіз → товсте запитання." },
+    { q: "Яка ваша улюблена страва в шкільній їдальні?", correct: 0, options: ["Тонке запитання", "Товсте запитання"], explain: "Назва страви → тонке запитання." },
+    { q: "Як спортивні досягнення впливають на самооцінку підлітка?", correct: 1, options: ["Тонке запитання", "Товсте запитання"], explain: "Психологічний аналіз → товсте запитання." },
+  ],
+
+  type3: [ // Практикум: скласти "товсте" питання (30 ситуацій)
+    {
+      theme: "Ігри та технології",
+      ctx: "Твій друг грає у Minecraft вже три роки і навчився будувати складні споруди.",
+      words: ["Чому", "будівництво", "у Minecraft", "вчить", "командній роботі", "гравців", "Як", "допомагає", "стратегія", "в реальному житті"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Склади питання, яке вимагає розмірковування про зв'язок гри з реальним досвідом.",
+      keywords: ["чому", "як", "вчить", "допомагає", "minecraft", "гравців"]
+    },
+    {
+      theme: "Музика",
+      ctx: "Популярний виконавець змінив стиль музики з попу на реп і його аудиторія змінилась.",
+      words: ["Як", "зміна", "стилю музики", "впливає", "на фанатів", "виконавця", "Чому", "може", "спричинити", "суперечки"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання має бути про наслідки та причини зміни стилю для аудиторії.",
+      keywords: ["як", "чому", "зміна", "впливає", "фанатів", "стилю"]
+    },
+    {
+      theme: "Спорт",
+      ctx: "Юна спортсменка виграла змагання після року щоденних тренувань.",
+      words: ["Як", "щоденні тренування", "формують", "характер", "спортсмена", "Чому", "поразка", "допомагає", "стати сильнішим", "у спорті"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Сформулюй питання про внутрішні зміни людини через спортивний досвід.",
+      keywords: ["як", "чому", "тренування", "формують", "характер", "допомагає"]
+    },
+    {
+      theme: "Соцмережі",
+      ctx: "Блогер публікує лише позитивні моменти свого життя та збирає мільйони переглядів.",
+      words: ["Як", "ідеалізований контент", "впливає", "на самооцінку", "підлітків", "Чому", "блогери", "приховують", "труднощі", "від підписників"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання має торкатись психологічних наслідків споживання такого контенту.",
+      keywords: ["як", "чому", "впливає", "самооцінку", "підлітків", "блогери"]
+    },
+    {
+      theme: "Школа",
+      ctx: "У школі скасували домашні завдання й оцінки впали в одних учнів і зросли в інших.",
+      words: ["Як", "скасування домашніх завдань", "впливає", "на різних учнів", "Чому", "одні діти", "потребують", "зовнішньої мотивації", "для навчання"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання має торкатись причин різних реакцій учнів на зміни в навчанні.",
+      keywords: ["як", "чому", "впливає", "домашніх", "потребують", "мотивації"]
+    },
+    {
+      theme: "Технології та суспільство",
+      ctx: "Штучний інтелект уже пише музику, малює картини та пише твори.",
+      words: ["Як", "штучний інтелект", "змінює", "поняття творчості", "Чому", "люди", "досі цінують", "мистецтво", "створене людиною"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Сформулюй питання про ставлення людей до творчості ШІ порівняно з людською.",
+      keywords: ["як", "чому", "штучний", "змінює", "творчості", "цінують"]
+    },
+    {
+      theme: "Дружба та стосунки",
+      ctx: "Два найкращі друзі посварились через коментар в Instagram.",
+      words: ["Чому", "слова в інтернеті", "можуть", "руйнувати дружбу", "Як", "цифрова комунікація", "відрізняється", "від живого спілкування"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання має порівнювати онлайн і офлайн спілкування та їхній вплив на стосунки.",
+      keywords: ["чому", "як", "слова", "руйнувати", "відрізняється", "спілкування"]
+    },
+    {
+      theme: "Здоров'я",
+      ctx: "Лікарі рекомендують підліткам менше часу проводити за екранами.",
+      words: ["Як", "тривалий час", "за екраном", "впливає", "на здоров'я підлітків", "Чому", "сучасна молодь", "важко", "обмежує себе", "у використанні телефону"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Сформулюй питання про причини складності обмеження екранного часу для підлітків.",
+      keywords: ["як", "чому", "впливає", "здоров'я", "обмежує", "екраном"]
+    },
+    {
+      theme: "Наука і відкриття",
+      ctx: "Вчені знайшли ознаки води на Марсі.",
+      words: ["Як", "відкриття води на Марсі", "може змінити", "майбутнє людства", "Чому", "дослідження космосу", "важливе", "для сучасного покоління"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання має бути про значення відкриття для майбутнього людства.",
+      keywords: ["як", "чому", "відкриття", "змінити", "людства", "важливе"]
+    },
+    {
+      theme: "Екологія",
+      ctx: "Школярі організували прибирання парку і залучили 50 учасників.",
+      words: ["Як", "волонтерські акції", "формують", "відповідальність", "у молоді", "Чому", "участь у громадських справах", "важлива", "для підлітків"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Сформулюй питання про роль участі молоді у громадському житті.",
+      keywords: ["як", "чому", "формують", "відповідальність", "важлива", "молоді"]
+    },
+    {
+      theme: "Мистецтво",
+      ctx: "Клас переглянув сучасний арт-фільм, і думки розділились: одні захоплені, інші нічого не зрозуміли.",
+      words: ["Чому", "сучасне мистецтво", "не завжди", "зрозуміле", "широкій аудиторії", "Як", "мистецький досвід", "залежить", "від культурного контексту"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про взаємозв'язок між сприйняттям мистецтва і культурним досвідом глядача.",
+      keywords: ["чому", "як", "мистецтво", "залежить", "зрозуміле", "досвід"]
+    },
+    {
+      theme: "Освіта майбутнього",
+      ctx: "У деяких школах замінили підручники на планшети.",
+      words: ["Як", "цифрові підручники", "змінюють", "процес навчання", "Чому", "деякі вчителі", "проти", "повної цифровізації", "уроків"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про протиріччя між традиційними та цифровими методами навчання.",
+      keywords: ["як", "чому", "змінюють", "навчання", "проти", "цифровізації"]
+    },
+    {
+      theme: "Лідерство",
+      ctx: "Один учень завжди організовує події в класі, хоча офіційно він не є старостою.",
+      words: ["Як", "неформальне лідерство", "впливає", "на атмосферу в класі", "Чому", "деякі люди", "стають лідерами", "не маючи", "офіційної посади"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про природу лідерства та його вплив на колектив.",
+      keywords: ["як", "чому", "лідерство", "впливає", "стають", "атмосферу"]
+    },
+    {
+      theme: "Кіно і серіали",
+      ctx: "Серіал про підлітків зібрав мільярдні перегляди по всьому світу.",
+      words: ["Чому", "серіали про підлітків", "збирають", "таку велику аудиторію", "Як", "подібний контент", "формує", "уявлення про підліткове життя"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про вплив масового контенту на формування уявлень про підліткове життя.",
+      keywords: ["чому", "як", "серіали", "збирають", "формує", "уявлення"]
+    },
+    {
+      theme: "Конфлікти та порозуміння",
+      ctx: "У класі виник конфлікт через різні погляди на те, яку музику слухати на вечірці.",
+      words: ["Як", "різниця смаків", "може", "призвести до конфлікту", "Чому", "важливо", "поважати", "вибір інших", "у спільних ситуаціях"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про механізм виникнення конфліктів через відмінності у смаках.",
+      keywords: ["як", "чому", "конфлікту", "поважати", "різниця", "призвести"]
+    },
+    {
+      theme: "Тварини та відповідальність",
+      ctx: "Учень узяв кошеня додому, але через місяць захотів від нього відмовитись.",
+      words: ["Чому", "відповідальність за тварину", "буває", "складнішою", "ніж очікується", "Як", "рішення взяти тварину", "впливає", "на характер людини"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про уроки відповідальності та усвідомленого вибору.",
+      keywords: ["чому", "як", "відповідальність", "впливає", "характер", "складнішою"]
+    },
+    {
+      theme: "Мода і самовираження",
+      ctx: "Учень прийшов до школи у незвичному одязі і став об'єктом обговорення.",
+      words: ["Як", "зовнішній вигляд", "впливає", "на сприйняття людини", "Чому", "самовираження", "через одяг", "важливе", "для підлітків"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про стосунок між зовнішністю, самовираженням та ставленням оточуючих.",
+      keywords: ["як", "чому", "впливає", "самовираження", "зовнішній", "важливе"]
+    },
+    {
+      theme: "Читання і книги",
+      ctx: "У класі провели голосування: 3 учні читають книги для задоволення, решта — ні.",
+      words: ["Чому", "читання книг", "стає", "менш популярним", "серед підлітків", "Як", "книги", "можуть", "конкурувати", "з відео-контентом"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про причини зниження інтересу до читання та можливі рішення.",
+      keywords: ["чому", "як", "читання", "менш популярним", "конкурувати", "підлітків"]
+    },
+    {
+      theme: "Кібербезпека",
+      ctx: "Учениця отримала підозрілий лист нібито від банку.",
+      words: ["Як", "фішингові атаки", "можуть", "обдурити", "навіть обережних людей", "Чому", "важливо", "перевіряти", "джерела інформації", "в інтернеті"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про психологічні механізми маніпуляцій в інтернеті.",
+      keywords: ["як", "чому", "обдурити", "перевіряти", "фішингові", "важливо"]
+    },
+    {
+      theme: "Кар'єра і мрії",
+      ctx: "Одні кажуть: 'Роби те, що любиш', інші — 'Роби те, що приносить гроші'.",
+      words: ["Як", "поєднати", "мрію та прагматизм", "при виборі", "майбутньої професії", "Чому", "деякі люди", "жертвують", "покликанням", "заради стабільності"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про складний вибір між покликанням і матеріальними потребами.",
+      keywords: ["як", "чому", "поєднати", "жертвують", "покликанням", "вибір"]
+    },
+    {
+      theme: "Інтернет-залежність",
+      ctx: "Дослідження показало, що підлітки в середньому проводять 7 годин на день онлайн.",
+      words: ["Чому", "підлітки", "проводять", "стільки часу", "в інтернеті", "Як", "це впливає", "на їхнє", "психічне здоров'я", "та стосунки"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про причини надмірного використання інтернету та його наслідки.",
+      keywords: ["чому", "як", "проводять", "час", "впливає", "здоров'я"]
+    },
+    {
+      theme: "Командна гра",
+      ctx: "Команда програла матч, хоча кожен гравець тренувався індивідуально.",
+      words: ["Чому", "індивідуальна майстерність", "не завжди", "гарантує", "перемогу команди", "Як", "командний дух", "формується", "у спорті"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про різницю між індивідуальним та командним підходом у спорті.",
+      keywords: ["чому", "як", "майстерність", "гарантує", "командний", "формується"]
+    },
+    {
+      theme: "Помилки та зростання",
+      ctx: "Учень отримав погану оцінку і вирішив більше ніколи не пробувати цього предмета.",
+      words: ["Як", "страх помилки", "впливає", "на бажання", "пробувати нове", "Чому", "провали", "є важливою частиною", "навчання", "та розвитку"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про психологію страху невдачі та його вплив на розвиток людини.",
+      keywords: ["як", "чому", "страх", "впливає", "провали", "навчання"]
+    },
+    {
+      theme: "Соціальний тиск",
+      ctx: "Учень купив ті ж кросівки, що й популярні однокласники, хоча вони йому не подобались.",
+      words: ["Як", "соціальний тиск", "впливає", "на рішення підлітків", "Чому", "бажання вписатись", "може", "суперечити", "власним бажанням"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про механізм групового тиску на особистісний вибір підлітка.",
+      keywords: ["як", "чому", "соціальний", "впливає", "вписатись", "суперечити"]
+    },
+    {
+      theme: "Традиції і сучасність",
+      ctx: "Деякі батьки хочуть, щоб їх діти вивчали музику чи малювання, а не ігровий дизайн.",
+      words: ["Як", "різні покоління", "розуміють", "поняття корисної освіти", "Чому", "традиційні навички", "конкурують", "із цифровими", "у сучасному світі"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про конфлікт між традиційними і сучасними уявленнями про освіту.",
+      keywords: ["як", "чому", "розуміють", "конкурують", "традиційні", "покоління"]
+    },
+    {
+      theme: "Буллінг і підтримка",
+      ctx: "Учень страждав від цькування і ніхто з класу не втрутився.",
+      words: ["Чому", "свідки булінгу", "часто", "залишаються", "пасивними", "Як", "можна", "підтримати", "жертву цькування", "без ризику для себе"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про психологію пасивності під час цькування та можливі способи допомоги.",
+      keywords: ["чому", "як", "свідки", "пасивними", "підтримати", "жертву"]
+    },
+    {
+      theme: "Блогерство і відповідальність",
+      ctx: "Підліток-блогер опублікував пост, який образив частину підписників.",
+      words: ["Як", "публічна особа", "несе", "відповідальність", "за свої слова", "Чому", "вплив у соцмережах", "вимагає", "більшої обережності", "у висловлюваннях"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про зв'язок між публічністю та відповідальністю за свої слова.",
+      keywords: ["як", "чому", "відповідальність", "вимагає", "вплив", "обережності"]
+    },
+    {
+      theme: "Виклики і досягнення",
+      ctx: "Учень 7 класу пройшов онлайн-курс з програмування і зробив свою першу гру.",
+      words: ["Як", "самоосвіта", "допомагає", "підліткам", "досягати", "того що здається недосяжним", "Чому", "власні проекти", "мотивують", "більше за оцінки"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про роль самомотивації та практичного досвіду у навчанні.",
+      keywords: ["як", "чому", "самоосвіта", "допомагає", "мотивують", "проекти"]
+    },
+    {
+      theme: "Цінності та вибір",
+      ctx: "Вчитель запропонував учням вибрати між екзаменом і творчим проектом.",
+      words: ["Як", "різні форми оцінювання", "впливають", "на мотивацію учнів", "Чому", "деякі підлітки", "краще показують", "знання через", "творчість"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про зв'язок між формою оцінювання і мотивацією учнів.",
+      keywords: ["як", "чому", "впливають", "мотивацію", "творчість", "оцінювання"]
+    },
+    {
+      theme: "Мовлення і культура",
+      ctx: "Підлітки все частіше використовують сленг та англіцизми в розмовах.",
+      words: ["Як", "молодіжний сленг", "відображає", "зміни", "у культурі", "Чому", "мова молоді", "відрізняється", "від мови", "попередніх поколінь"],
+      structure: ["Питальне слово", "Об'єкт", "Дія", "Обставини"],
+      hint: "Питання про мову як відображення культурних змін у суспільстві.",
+      keywords: ["як", "чому", "сленг", "відображає", "відрізняється", "культурі"]
+    },
+  ]
+};
+
+// ===================================================
+//  STATE
+// ===================================================
+const STATE = {
+  user: { lastname: '', firstname: '', class: '' },
+  situations: [],
+  current: 0,
+  score: 0,
+  startTime: null,
+  answers: [],
+  typeScores: {1: {correct: 0, total: 0}, 2: {correct: 0, total: 0}, 3: {correct: 0, total: 0}},
+  answered: false,
+  builderWords: [],
+  builtQuestion: [],
+  timer: null,
+  elapsed: 0,
+};
+
+// ===================================================
+//  UTILS
+// ===================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr, n) {
+  return shuffle(arr).slice(0, n);
+}
+
+function getStorageKey(key) {
+  return `fbsim_${key}`;
+}
+
+function getAttempts(userKey) {
+  const today = new Date().toDateString();
+  const raw = localStorage.getItem(getStorageKey(userKey));
+  if (!raw) return { date: today, count: 0 };
+  try {
+    const data = JSON.parse(raw);
+    if (data.date !== today) return { date: today, count: 0 };
+    return data;
+  } catch { return { date: today, count: 0 }; }
+}
+
+function incrementAttempts(userKey) {
+  const att = getAttempts(userKey);
+  att.count++;
+  localStorage.setItem(getStorageKey(userKey), JSON.stringify(att));
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const s = (seconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function showError(msg) {
+  const el = document.getElementById('reg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('reg-error').style.display = 'none';
+}
+
+// ===================================================
+//  SCREENS
+// ===================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===================================================
+//  REGISTRATION
+// ===================================================
+function startSimulator() {
+  hideError();
+  const lastname = document.getElementById('inp-lastname').value.trim();
+  const firstname = document.getElementById('inp-firstname').value.trim();
+  const school = document.getElementById('inp-school').value.trim();
+  const cls = document.getElementById('inp-class').value;
+
+  if (!lastname || !firstname) { showError('Введи своє прізвище та ім\'я!'); return; }
+  if (!school) { showError('Введи назву своєї школи!'); return; }
+  if (!cls) { showError('Оберіть клас!'); return; }
+
+  const userKey = `${lastname}_${firstname}_${cls}`.replace(/\s/g,'_');
+  const att = getAttempts(userKey);
+  if (att.count >= 2) {
+    showError('❌ Ти вже використав(ла) 2 спроби на сьогодні. Спробуй завтра!');
+    return;
+  }
+
+  STATE.user = { lastname, firstname, school, class: cls, key: userKey };
+  incrementAttempts(userKey);
+
+  buildSituations();
+  STATE.current = 0;
+  STATE.score = 0;
+  STATE.answers = [];
+  STATE.typeScores = {1: {correct:0,total:0}, 2: {correct:0,total:0}, 3: {correct:0,total:0}};
+  STATE.elapsed = 0;
+  STATE.startTime = Date.now();
+
+  showScreen('screen-quiz');
+  startTimer();
+  renderSituation();
+}
+
+function goToRegister() {
+  clearInterval(STATE.timer);
+  showScreen('screen-register');
+}
+
+// ===================================================
+//  BUILD SITUATION SET
+// ===================================================
+function buildSituations() {
+  const t1 = pickRandom(DB.type1, 5).map(s => ({...s, type: 1}));
+  const t2 = pickRandom(DB.type2, 5).map(s => ({...s, type: 2}));
+  const t3 = pickRandom(DB.type3, 2).map(s => ({...s, type: 3}));
+
+  // Interleave: not all same type together
+  // Order: mix of 1,2,3 throughout
+  const mixed = [];
+  const q1 = [...t1], q2 = [...t2], q3 = [...t3];
+  const pattern = [1,2,1,2,3,1,2,1,2,3,1,2];
+  const used = {1:0,2:0,3:0};
+  for (const t of pattern) {
+    if (t===1 && used[1]<q1.length) mixed.push(q1[used[1]++]);
+    else if (t===2 && used[2]<q2.length) mixed.push(q2[used[2]++]);
+    else if (t===3 && used[3]<q3.length) mixed.push(q3[used[3]++]);
+  }
+  STATE.situations = mixed;
+}
+
+// ===================================================
+//  TIMER
+// ===================================================
+function startTimer() {
+  clearInterval(STATE.timer);
+  STATE.timer = setInterval(() => {
+    STATE.elapsed = Math.floor((Date.now() - STATE.startTime) / 1000);
+    document.getElementById('timer-display').textContent = formatTime(STATE.elapsed);
+  }, 1000);
+}
+
+// ===================================================
+//  RENDER SITUATION
+// ===================================================
+function renderSituation() {
+  const idx = STATE.current;
+  const total = STATE.situations.length;
+  const sit = STATE.situations[idx];
+
+  document.getElementById('progress-fill').style.width = `${(idx / total) * 100}%`;
+  document.getElementById('progress-label').textContent = `Ситуація ${idx + 1} з ${total}`;
+  document.getElementById('score-display').textContent = STATE.score;
+
+  const badge = document.getElementById('situation-badge');
+  const badgeText = document.getElementById('badge-text');
+  const typeLabels = {
+    1: ['🔍', 'Тип 1 · Вид зворотного зв\'язку'],
+    2: ['❓', 'Тип 2 · Тонке чи товсте питання'],
+    3: ['✍️', 'Тип 3 · Практикум'],
+  };
+  badge.querySelector('.badge-icon').textContent = typeLabels[sit.type][0];
+  badgeText.textContent = typeLabels[sit.type][1];
+
+  STATE.answered = false;
+
+  const card = document.getElementById('question-card');
+
+  if (sit.type === 1) renderType1(sit, card);
+  else if (sit.type === 2) renderType2(sit, card);
+  else renderType3(sit, card);
+
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('btn-check').style.display = 'block';
+}
+
+function renderType1(sit, card) {
+  card.innerHTML = `
+    <div class="question-type-label">🔍 Визнач вид зворотного зв'язку</div>
+    <div class="context-box">${sit.ctx}</div>
+    <div class="question-text">${sit.q}</div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+  `;
+  const grid = card.querySelector('#options-grid');
+  const shuffledOpts = sit.options.map((o,i)=>({text:o,idx:i}));
+  shuffledOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.text;
+    btn.dataset.idx = opt.idx;
+    btn.onclick = () => selectOption(btn, sit, opt.idx);
+    grid.appendChild(btn);
+  });
+  document.getElementById('btn-check').disabled = true;
+  document.getElementById('btn-check').onclick = null;
+}
+
+function renderType2(sit, card) {
+  card.innerHTML = `
+    <div class="question-type-label">❓ Визнач тип запитання</div>
+    <div class="question-text">"${sit.q}"</div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+  `;
+  const grid = card.querySelector('#options-grid');
+  sit.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.idx = i;
+    btn.innerHTML = i === 0
+      ? '🎯 <strong>Тонке запитання</strong> — коротка, однозначна відповідь'
+      : '🌊 <strong>Товсте запитання</strong> — розгорнута відповідь, аналіз';
+    btn.onclick = () => selectOption(btn, sit, i);
+    grid.appendChild(btn);
+  });
+  document.getElementById('btn-check').disabled = true;
+  document.getElementById('btn-check').onclick = null;
+}
+
+function renderType3(sit, card) {
+  STATE.builderWords = shuffle([...sit.words]);
+  STATE.builtQuestion = [];
+
+  card.innerHTML = `
+    <div class="question-type-label">✍️ Склади "товсте" запитання</div>
+    <div class="t3-instruction">📌 Тема: <strong>${sit.theme}</strong><br>${sit.ctx}</div>
+    <div class="question-text">Склади «товсте» запитання, використовуючи слова нижче:</div>
+    <div class="structure-guide">
+      ${sit.structure.map(s=>`<span class="struct-part">${s}</span>`).join('')}
+    </div>
+    <div class="words-bank" id="words-bank"></div>
+    <div style="margin-bottom:6px;">
+      <div style="font-size:0.8rem;color:var(--text-dim);font-weight:600;">Твоє запитання:</div>
+    </div>
+    <div class="question-builder" id="question-builder">
+      <span class="builder-hint">Тисни на слова вище, щоб додати їх сюди…</span>
+    </div>
+    <div class="feedback-box" id="feedback-box"></div>
+  `;
+
+  renderWordBank(STATE.builderWords);
+  document.getElementById('btn-check').disabled = false;
+  document.getElementById('btn-check').onclick = () => checkType3(sit);
+}
+
+function renderWordBank(words) {
+  const bank = document.getElementById('words-bank');
+  if (!bank) return;
+  bank.innerHTML = '';
+  words.forEach((word, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip' + (STATE.builtQuestion.includes(word) ? ' used' : '');
+    chip.textContent = word;
+    chip.dataset.word = word;
+    chip.onclick = () => addWordToBuilder(word, chip);
+    bank.appendChild(chip);
+  });
+}
+
+function addWordToBuilder(word, chip) {
+  if (STATE.answered) return;
+  if (STATE.builtQuestion.includes(word)) return;
+  STATE.builtQuestion.push(word);
+  chip.classList.add('used');
+
+  const builder = document.getElementById('question-builder');
+  const hint = builder.querySelector('.builder-hint');
+  if (hint) hint.remove();
+
+  const span = document.createElement('span');
+  span.className = 'built-word';
+  span.textContent = word;
+  span.dataset.word = word;
+  span.onclick = () => removeWordFromBuilder(word, span);
+  builder.appendChild(span);
+}
+
+function removeWordFromBuilder(word, span) {
+  if (STATE.answered) return;
+  STATE.builtQuestion = STATE.builtQuestion.filter(w => w !== word);
+  span.remove();
+  const chip = document.querySelector(`.word-chip[data-word="${word}"]`);
+  if (chip) chip.classList.remove('used');
+
+  const builder = document.getElementById('question-builder');
+  if (builder.children.length === 0) {
+    builder.innerHTML = '<span class="builder-hint">Тисни на слова вище, щоб додати їх сюди…</span>';
+  }
+}
+
+// ===================================================
+//  SELECT OPTION (Type 1 & 2)
+// ===================================================
+function selectOption(btn, sit, idx) {
+  if (STATE.answered) return;
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.style.border = '';
+    b.style.background = '';
+  });
+  btn.style.border = '2px solid var(--neon)';
+  btn.style.background = 'rgba(224,64,251,0.2)';
+  STATE.selectedOption = idx;
+  document.getElementById('btn-check').disabled = false;
+  document.getElementById('btn-check').onclick = () => checkOptionAnswer(sit, idx);
+}
+
+function checkOptionAnswer(sit, selectedIdx) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    btn.style.border = '';
+    btn.style.background = '';
+    const i = parseInt(btn.dataset.idx);
+    if (i === sit.correct) btn.classList.add('correct');
+    else if (i === selectedIdx && selectedIdx !== sit.correct) btn.classList.add('wrong');
+  });
+
+  const isCorrect = selectedIdx === sit.correct;
+  recordAnswer(sit, isCorrect);
+  showFeedback(isCorrect, sit.explain);
+  showNextBtn();
+}
+
+// ===================================================
+//  CHECK TYPE 3
+// ===================================================
+function checkType3(sit) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+
+  const built = STATE.builtQuestion.join(' ').toLowerCase();
+  if (STATE.builtQuestion.length < 3) {
+    showFeedback(false, 'Спробуй скласти повноцінне запитання — воно має містити щонайменше 3 слова.');
+    recordAnswer(sit, false);
+    showNextBtn();
+    return;
+  }
+
+  const kw = sit.keywords;
+  const matchCount = kw.filter(k => built.includes(k.toLowerCase())).length;
+  const hasQuestionWord = built.startsWith('як') || built.startsWith('чому') || built.startsWith('що') || built.startsWith('коли') || built.startsWith('де');
+  const hasEnoughWords = STATE.builtQuestion.length >= 4;
+  const isCorrect = matchCount >= 3 && hasQuestionWord && hasEnoughWords;
+
+  recordAnswer(sit, isCorrect);
+
+  if (isCorrect) {
+    showFeedback(true, `Чудово! Ти склав(ла) «товсте» запитання, яке вимагає розгорнутої відповіді та роздумів. Підказка: ${sit.hint}`);
+  } else {
+    showFeedback(false, `Спробуй інакше! Пам'ятай структуру: Питальне слово → Об'єкт → Дія → Обставини. Підказка: ${sit.hint}`);
+  }
+  showNextBtn();
+}
+
+// ===================================================
+//  RECORD & FEEDBACK
+// ===================================================
+function recordAnswer(sit, isCorrect) {
+  const type = sit.type;
+  STATE.typeScores[type].total++;
+  if (isCorrect) {
+    STATE.score++;
+    STATE.typeScores[type].correct++;
+  }
+  STATE.answers.push({ sit, isCorrect });
+  document.getElementById('score-display').textContent = STATE.score;
+}
+
+function showFeedback(isCorrect, text) {
+  const fb = document.getElementById('feedback-box');
+  fb.className = `feedback-box ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<span class="feedback-icon">${isCorrect ? '✅' : '❌'}</span> <strong class="fb-verdict">${isCorrect ? 'Правильно! ' : 'Помилка! '}</strong> <span class="fb-text">${text}</span>`;
+  fb.style.display = 'block';
+}
+
+function showNextBtn() {
+  const btnCheck = document.getElementById('btn-check');
+  const btnNext = document.getElementById('btn-next');
+  btnCheck.style.display = 'none';
+  btnNext.style.display = 'block';
+
+  const isLast = STATE.current >= STATE.situations.length - 1;
+  btnNext.textContent = isLast ? '🏆 Завершити та переглянути результати' : '➡️ Наступна ситуація';
+}
+
+// ===================================================
+//  NEXT SITUATION
+// ===================================================
+function nextSituation() {
+  STATE.current++;
+  if (STATE.current >= STATE.situations.length) {
+    finishSimulator();
+  } else {
+    renderSituation();
+    window.scrollTo(0, 0);
+  }
+}
+
+// ===================================================
+//  FINISH
+// ===================================================
+function finishSimulator() {
+  clearInterval(STATE.timer);
+  const finalTime = STATE.elapsed;
+  const totalAtt = getAttempts(STATE.user.key).count;
+
+  showScreen('screen-result');
+  buildResultCard(finalTime, totalAtt);
+  window.scrollTo(0, 0);
+}
+
+function buildResultCard(finalTime, totalAtt) {
+  const { score, typeScores, user } = STATE;
+  const pct = Math.round((score / 12) * 100);
+
+  let emoji = '😕', msg = 'Не хвилюйся — продовжуй практикуватись!';
+  if (pct >= 90) { emoji = '🏆'; msg = 'Неймовірний результат! Ти майстер зворотного зв\'язку!'; }
+  else if (pct >= 75) { emoji = '🌟'; msg = 'Відмінно! Ти дуже добре розумієш зворотний зв\'язок!'; }
+  else if (pct >= 58) { emoji = '👍'; msg = 'Непогано! Ще трохи практики і ти станеш експертом!'; }
+  else if (pct >= 40) { emoji = '📚'; msg = 'Є над чим попрацювати. Повтори матеріал і спробуй ще!'; }
+
+  const t1 = typeScores[1], t2 = typeScores[2], t3 = typeScores[3];
+
+  document.getElementById('result-card').innerHTML = `
+    <span class="result-emoji">${emoji}</span>
+    <div class="result-name">${user.lastname} ${user.firstname}</div>
+    <div class="result-class result-school">Школа: ${escapeHtml(user.school)}</div>
+    <div class="result-class">Клас: ${user.class}</div>
+    <div class="result-score-big">${score}/12</div>
+    <div class="result-score-label">${pct}% правильних відповідей</div>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-val">${formatTime(finalTime)}</div>
+        <div class="stat-lbl">⏱ Час</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${totalAtt}/2</div>
+        <div class="stat-lbl">🔄 Спроб сьогодні</div>
+      </div>
+    </div>
+    <div class="result-message">${msg}</div>
+    <div class="result-breakdown">
+      <h3>📊 Результати за типами</h3>
+      <div class="breakdown-item">
+        <span class="bi-icon">🔍</span>
+        <span class="bi-type">Тип 1 · Вид зворотного зв'язку</span>
+        <span class="bi-score">${t1.correct}/${t1.total}</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="bi-icon">❓</span>
+        <span class="bi-type">Тип 2 · Тонке/товсте запитання</span>
+        <span class="bi-score">${t2.correct}/${t2.total}</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="bi-icon">✍️</span>
+        <span class="bi-type">Тип 3 · Практикум</span>
+        <span class="bi-score">${t3.correct}/${t3.total}</span>
+      </div>
+    </div>
+    <div class="result-html-export" style="margin-top:20px;">
+      🎓 Збережи цей результат — зроби скріншот або покажи вчителю!
+    </div>
+  `;
+}
+
+// Init
+showScreen('screen-register');
+</script>
+</body>
+</html>
