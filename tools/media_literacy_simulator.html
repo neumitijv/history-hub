@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Симулятор медіаграмотності</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3ECE5;
+    --bg-2: #EADBC8;
+    --card: #FBF6F0;
+    --input: #FFFDFA;
+    --border: #DCC8B0;
+    --accent: #A0522D;
+    --accent-hover: #7F3F20;
+    --accent-text: #8A4423;
+    --sand: #C69C6D;
+    --text: #3B2420;
+    --text-muted: #6B4F45;
+    --success: #4F7A33;
+    --success-bg: #EAF2E2;
+    --success-text: #35561F;
+    --danger: #A03020;
+    --danger-bg: #F9E7E2;
+    --danger-text: #8A2718;
+    --sand-bg: #F6E8D0;
+    --sand-text: #5E4220;
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow: 0 1px 2px rgba(59,36,32,0.06), 0 12px 32px rgba(59,36,32,0.10);
+    --ring: 0 0 0 4px rgba(160,82,45,0.22);
+    --font: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    /* legacy names kept for inline styles */
+    --accent2: #C69C6D;
+    --neutral: #DCC8B0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    background: linear-gradient(160deg, #F3ECE5 0%, #EADBC8 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Soft texture overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 5%, rgba(198,156,109,0.16) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 90% 95%, rgba(160,82,45,0.07) 0%, transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .screen {
+    display:none;
+    position:relative;
+    z-index:1;
+  }
+  .screen.active { display:block; flex: 1 0 auto; }
+
+  /* ========= HEADER ========= */
+  .app-header {
+    background: rgba(59,36,32,0.88);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(246,235,221,0.12);
+    padding: 8px 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(246,235,221,0.45);
+    border-radius: 12px;
+    background: transparent;
+    color: #F6EBDD;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .back-btn:hover { background: rgba(246,235,221,0.12); border-color: rgba(246,235,221,0.75); }
+  .back-btn:active { transform: translateY(1px); }
+  .back-btn:focus-visible { outline-color: #E4C89E; }
+
+  .app-header .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #D9B88C, var(--sand));
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .app-header h1 {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    color: #F0DDC2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.35;
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .app-header h1 span { color: #D8C4AE; font-weight: 500; }
+  .header-attempts-text {
+    font-size: 13px;
+    color: #E9D9C4;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ========= CONTAINER ========= */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+  }
+
+  /* ========= REGISTRATION ========= */
+  .reg-hero {
+    text-align: center;
+    padding: 24px 0 28px;
+  }
+  .reg-hero .badge {
+    display: inline-block;
+    background: #F3E3D3;
+    border: 1px solid var(--sand);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .reg-hero h2 {
+    font-family: var(--font);
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .reg-hero h2 em { color: var(--accent); font-style: normal; }
+  .reg-hero p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .chip-line {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+
+  .reg-form {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .form-group input, .form-group select {
+    background: var(--input);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    min-height: 52px;
+    width: 100%;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .form-group input::placeholder { color: #7A6054; opacity: 1; }
+  .form-group input:focus, .form-group select:focus,
+  .form-group input:focus-visible, .form-group select:focus-visible {
+    border-color: var(--accent);
+    box-shadow: var(--ring);
+    outline: none;
+  }
+  .form-group select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23A0522D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+  }
+
+  .form-error {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--danger-text);
+    margin-bottom: 18px;
+    display: none;
+  }
+  .form-error.show { display: block; }
+
+  .info-box {
+    background: #F5EADB;
+    border: 1px solid #E4D2BA;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .info-box > span:first-child { flex-shrink:0; font-size:18px; line-height: 1.4; }
+  .info-box strong { color: var(--text); }
+  .info-lines { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .info-line { display: block; }
+  .info-title {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-text) !important;
+  }
+  .chip {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 2px 0;
+  }
+  .chip-ua { background: var(--success-bg); color: var(--success-text) !important; border: 1px solid #C5D9B3; }
+  .chip-ru { background: var(--danger-bg); color: var(--danger-text) !important; border: 1px solid #E8BDB3; }
+  .chip-n  { background: var(--sand-bg); color: var(--sand-text) !important; border: 1px solid #E2C9A0; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 28px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #A95A34, #A0522D);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(160,82,45,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, #8F4A28, #7F3F20);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(127,63,32,0.32), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .btn-primary:active { transform: translateY(0); box-shadow: 0 3px 8px rgba(127,63,32,0.3); }
+  .btn-secondary {
+    background: var(--input);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 6px rgba(59,36,32,0.06);
+  }
+  .btn-secondary:hover { background: #F3E6D6; border-color: var(--sand); transform: translateY(-1px); }
+  .btn-secondary:active { transform: translateY(0); }
+
+  /* ========= INTRO ========= */
+  .intro-content { padding: 0; }
+  .user-welcome {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .user-avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #E4C89E, var(--sand));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .user-info { min-width: 0; }
+  .user-info h3 {
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+  }
+  .user-info p { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; }
+
+  .section-title {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--accent-text);
+  }
+
+  .levels-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .level-card {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 22px 18px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .level-card:hover { transform: translateY(-2px); }
+  .level-card .level-num {
+    font-family: var(--font);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .level-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .level-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+  .difficulty-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .easy { background: var(--success-bg); color: var(--success-text); border: 1px solid #C5D9B3; }
+  .medium { background: var(--sand-bg); color: var(--sand-text); border: 1px solid #E2C9A0; }
+  .hard { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #E8BDB3; }
+
+  /* ========= QUIZ ========= */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .level-badge {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-text);
+    background: #F3E3D3;
+    border: 1px solid var(--sand);
+    padding: 7px 14px;
+    border-radius: 100px;
+    letter-spacing: 0.03em;
+  }
+  .quiz-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 160px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    flex: 1;
+    min-width: 60px;
+    height: 8px;
+    background: #E4D2BA;
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sand), var(--accent));
+    border-radius: 100px;
+    transition: width 0.3s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 22px;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #E8D8C3;
+  }
+  .platform-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .fb-icon { background: rgba(24,119,242,0.12); }
+  .tg-icon { background: rgba(34,158,217,0.14); }
+  .tt-icon { background: rgba(238,29,82,0.12); }
+
+  .platform-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .fb-name { color: #1559B8; }
+  .tg-name { color: #0F6E99; }
+  .tt-name { color: #B8103C; }
+
+  .post-number {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .question-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .question-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .option-btn {
+    background: var(--input);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 12px;
+    min-height: 76px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(59,36,32,0.05);
+  }
+  .option-btn .opt-icon { font-size: 24px; line-height: 1; }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #FAF0E4;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(160,82,45,0.14);
+  }
+  .option-btn:active:not(:disabled) { transform: translateY(0); }
+  .option-btn.selected { border-color: var(--sand); background: var(--sand-bg); color: var(--sand-text); }
+  .option-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success-text); }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger-text); }
+  .option-btn:disabled { cursor: default; }
+  .option-btn:disabled:not(.correct):not(.wrong) { opacity: 0.75; }
+
+  .feedback-box {
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-top: 18px;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-correct { background: var(--success-bg); border: 1px solid #B9D1A5; border-left: 5px solid var(--success); color: var(--success-text); }
+  .feedback-wrong { background: var(--danger-bg); border: 1px solid #E8BDB3; border-left: 5px solid var(--danger); color: var(--danger-text); }
+  .fb-answer { font-size: 16px; }
+  .fb-explain {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed currentColor;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .fb-explain:empty { display: none; }
+
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  /* ========= LEVEL RESULT ========= */
+  .level-result {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .result-score-big {
+    font-family: var(--font);
+    font-size: 60px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin: 16px 0;
+  }
+  .level-details {
+    text-align: left;
+    background: #F5EADB;
+    border: 1px solid #E4D2BA;
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-muted);
+  }
+
+  /* ========= FINAL RESULT ========= */
+  .final-result-wrap { position: relative; }
+  .confetti-line {
+    height: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--sand), #7F3F20, var(--sand));
+    border-radius: 6px;
+    margin-bottom: 24px;
+  }
+
+  .final-card {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .final-card .crown { font-size: 52px; line-height: 1.1; margin-bottom: 12px; }
+  .final-card h2 {
+    font-family: var(--font);
+    font-size: clamp(22px,4.5vw,28px);
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .final-card .student-name {
+    font-family: var(--font);
+    font-size: clamp(24px,5.5vw,34px);
+    font-weight: 800;
+    color: var(--accent);
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+  }
+  .final-card p { color: var(--text-muted); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 14px;
+    margin: 24px 0;
+  }
+
+  .stat-box {
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 12px;
+  }
+  .stat-box .stat-val {
+    font-family: var(--font);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .stat-box .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .level-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .lb-item {
+    background: #F5EADB;
+    border: 1px solid #E4D2BA;
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .lb-item .lb-lvl { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .lb-item .lb-score { font-family: var(--font); font-size: 20px; font-weight: 800; color: var(--accent-text); }
+
+  .download-area { margin-top: 24px; }
+  .download-area p { font-size: 15px; color: var(--text-muted); margin-bottom: 14px; }
+
+  .btn-download {
+    background: linear-gradient(180deg, #D6B185, var(--sand));
+    color: var(--text);
+    font-weight: 700;
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 28px;
+    border-radius: var(--radius-sm);
+    border: 1px solid #B58A5A;
+    font-family: var(--font);
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgba(198,156,109,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .btn-download:hover { transform: translateY(-1px); background: linear-gradient(180deg, #CFA775, #BD9161); box-shadow: 0 10px 22px rgba(198,156,109,0.45); }
+  .btn-download:active { transform: translateY(0); }
+
+  /* Grade panel */
+  .grade-panel {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-top: 5px solid var(--sand);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .grade-crown { font-size: 40px; margin-bottom: 10px; }
+  .grade-eyebrow { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .grade-name { font-family: var(--font); font-size: clamp(22px,5vw,28px); font-weight: 800; color: var(--accent); margin-bottom: 6px; overflow-wrap: anywhere; }
+  .grade-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; overflow-wrap: anywhere; }
+  .grade-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  .grade-stat { background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px 12px; }
+  .grade-val { font-family: var(--font); font-size: 26px; font-weight: 800; color: var(--accent); }
+  .grade-val-lg { font-size: 36px; color: var(--accent-text); }
+  .grade-lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .grade-note { font-size: 13px; color: var(--text-muted); }
+
+  /* ========= LOCKED ========= */
+  .locked-screen {
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    text-align: center;
+    padding: 48px 28px;
+  }
+  .locked-icon { font-size: 60px; margin-bottom: 18px; line-height: 1.1; }
+  .locked-screen h2 {
+    font-family: var(--font);
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: var(--accent-text);
+  }
+  .locked-screen p { font-size: 16px; color: var(--text-muted); line-height: 1.6; }
+
+  /* Screen transition */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .screen.active { animation: fadeIn 0.25s ease forwards; }
+
+  /* Timer */
+  .timer-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sand-bg);
+    border: 1px solid var(--sand);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sand-text);
+  }
+
+  .attempts-indicator {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .attempt-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #E4D2BA;
+    border: 1px solid var(--sand);
+    transition: background 0.2s;
+  }
+  .attempt-dot.used { background: var(--accent); border-color: var(--accent); }
+
+  /* ========= FOOTER ========= */
+  .app-footer {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 20px 28px;
+    text-align: center;
+  }
+  .footer-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border) 15%, var(--border) 85%, transparent);
+    margin-bottom: 16px;
+  }
+  .app-footer p { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+
+  /* ========= RESPONSIVE ========= */
+  @media (max-width: 600px) {
+    .app-header { padding: 8px 14px; }
+    .app-header .logo-icon { display: none; }
+    .app-header { gap: 4px 12px; padding-bottom: 8px; }
+    #headerAttempts { margin-left: auto; }
+    .app-header h1 { order: 3; flex: 1 1 100%; text-transform: none; letter-spacing: 0; font-size: 13px; }
+    .app-header h1 br { display: none; }
+    .app-header h1 span::before { content: ' · '; }
+    .container { padding: 24px 16px 36px; }
+    .reg-form, .question-card, .level-result, .final-card { padding: 22px 18px; }
+    .user-welcome { padding: 20px 18px; }
+    .form-row, .levels-overview, .options-grid, .stats-grid, .level-breakdown, .grade-stats { grid-template-columns: 1fr; }
+    .form-row { gap: 16px; }
+    .option-btn { flex-direction: row; justify-content: flex-start; text-align: left; gap: 14px; padding: 14px 18px; min-height: 60px; }
+    .result-score-big { font-size: 48px; }
+    .quiz-progress-wrap { order: 3; flex-basis: 100%; }
+    .app-footer { padding: 0 16px 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    .btn:hover, .btn-download:hover, .option-btn:hover:not(:disabled), .level-card:hover, .back-btn:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <a href="../index.html" class="back-btn">← На головну</a>
+  <div class="logo-icon">🔍</div>
+  <h1>Симулятор медіаграмотності<br><span>Визначення позиції автора допису</span></h1>
+  <div style="margin-left:auto;" id="headerAttempts"></div>
+</header>
+
+<!-- SCREEN: REGISTRATION -->
+<div id="screen-register" class="screen active">
+  <div class="container">
+    <div class="reg-hero">
+      <div class="badge">🛡 Медіаграмотність</div>
+      <h2>Перевір свою<br><em>медіаграмотність</em></h2>
+      <p><span class="chip-line">Три рівні складності.</span> <span class="chip-line">Дев'ять публікацій у різних соціальних мережах.</span> <span class="chip-line">Визнач позицію автора щодо Указу Президента №374/2026.</span></p>
+    </div>
+
+    <div class="reg-form">
+      <div id="regError" class="form-error"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Прізвище</label>
+          <input type="text" id="lastName" placeholder="Введіть прізвище" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Ім'я</label>
+          <input type="text" id="firstName" placeholder="Введіть ім'я" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Клас</label>
+          <input type="text" id="classGroup" placeholder="Напр. 9-А" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Навчальний заклад</label>
+          <input type="text" id="school" placeholder="Назва школи" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="info-box">
+        <span>ℹ️</span>
+        <div class="info-lines"><span class="info-line">Кожен учень може пройти симулятор <strong>не більше 2 разів на добу</strong>.</span> <span class="info-line">Результати зберігаються у вашому браузері.</span></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="register()">
+        <span>Розпочати симулятор</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: INTRO -->
+<div id="screen-intro" class="screen">
+  <div class="container">
+    <div class="intro-content">
+      <div class="user-welcome">
+        <div class="user-avatar">👤</div>
+        <div class="user-info">
+          <h3 id="welcomeName"></h3>
+          <p id="welcomeSub"></p>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="attempts-indicator" id="attemptsIndicator" style="justify-content:flex-end;margin-bottom:6px;"></div>
+          <div style="font-size:12px;color:var(--text-muted);">спроб сьогодні</div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Рівні симулятора</h3>
+
+      <div class="levels-overview">
+        <div class="level-card">
+          <div class="level-num">I</div>
+          <h4>Початковий</h4>
+          <p>Пряме вираження позиції, очевидна риторика</p>
+          <span class="difficulty-badge easy">Легкий</span>
+        </div>
+        <div class="level-card">
+          <div class="level-num">II</div>
+          <h4>Середній</h4>
+          <p>Завуальована позиція, підтекст, натяки</p>
+          <span class="difficulty-badge medium">Середній</span>
+        </div>
+        <div class="level-card">
+          <div class="level-num">III</div>
+          <h4>Просунутий</h4>
+          <p>Маскування позиції, маніпулятивні техніки</p>
+          <span class="difficulty-badge hard">Складний</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <span>📋</span>
+        <div class="info-lines">
+          <strong class="info-title">Контекст завдань:</strong>
+          <span class="info-line">Указ Президента України №374/2026 від 08.05.2026 «Про проведення параду в м.Москві».</span>
+          <span class="info-line">Для кожної публікації визнач позицію автора: <strong class="chip chip-ua">проукраїнська</strong>, <strong class="chip chip-ru">проросійська</strong> або <strong class="chip chip-n">нейтральна</strong>.</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()" style="margin-top:8px;">
+        <span>🚀 Починаємо перший рівень</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="container">
+    <div class="quiz-header">
+      <span class="level-badge" id="quizLevelBadge"></span>
+      <div class="quiz-progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span id="progressText"></span>
+      </div>
+      <div class="timer-wrap">⏱ <span id="timerDisplay">00:00</span></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="post-meta">
+        <div class="platform-icon" id="platformIcon"></div>
+        <span class="platform-name" id="platformName"></span>
+        <span class="post-number" id="postNumber"></span>
+      </div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <span class="question-label">Визнач позицію автора:</span>
+
+    <div class="options-grid">
+      <button class="option-btn" id="opt0" onclick="selectAnswer(0)">
+        <span class="opt-icon">🇺🇦</span>
+        <span>Проукраїнська</span>
+      </button>
+      <button class="option-btn" id="opt1" onclick="selectAnswer(1)">
+        <span class="opt-icon">🔴</span>
+        <span>Проросійська</span>
+      </button>
+      <button class="option-btn" id="opt2" onclick="selectAnswer(2)">
+        <span class="opt-icon">⚖️</span>
+        <span>Нейтральна</span>
+      </button>
+    </div>
+
+    <div id="feedbackBox" class="feedback-box"></div>
+
+    <div class="nav-btns">
+      <button class="btn btn-secondary" id="btnSkip" onclick="nextQuestion()">Пропустити →</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()" style="display:none;">Далі →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: LEVEL RESULT -->
+<div id="screen-level-result" class="screen">
+  <div class="container">
+    <div class="level-result">
+      <div id="levelResultEmoji" style="font-size:48px;margin-bottom:12px;"></div>
+      <h2 id="levelResultTitle" style="font-family:var(--font);font-size:24px;font-weight:800;margin-bottom:8px;"></h2>
+      <div class="result-score-big" id="levelResultScore"></div>
+      <p id="levelResultDesc" style="color:var(--text-muted);font-size:14px;margin-bottom:20px;"></p>
+      <div id="levelResultDetails" class="level-details"></div>
+      <button class="btn btn-primary" id="btnNextLevel" onclick="goNextLevel()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: FINAL RESULT -->
+<div id="screen-final" class="screen">
+  <div class="container">
+    <div class="final-result-wrap">
+      <div class="confetti-line"></div>
+      <div class="final-card">
+        <div class="crown" id="finalCrown"></div>
+        <h2>Результат симулятора</h2>
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:4px;">Учень:</p>
+        <div class="student-name" id="finalStudentName"></div>
+        <p id="finalSchoolInfo" style="font-size:13px;color:var(--text-muted);margin-bottom:4px;"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="finalTotalScore"></div>
+            <div class="stat-label">Балів з 27</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="finalPercent"></div>
+            <div class="stat-label">Точність</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="finalTime"></div>
+            <div class="stat-label">Час проходження</div>
+          </div>
+        </div>
+
+        <div class="level-breakdown">
+          <div class="lb-item">
+            <div class="lb-lvl">Рівень I</div>
+            <div class="lb-score" id="scoreL1"></div>
+          </div>
+          <div class="lb-item">
+            <div class="lb-lvl">Рівень II</div>
+            <div class="lb-score" id="scoreL2"></div>
+          </div>
+          <div class="lb-item">
+            <div class="lb-lvl">Рівень III</div>
+            <div class="lb-score" id="scoreL3"></div>
+          </div>
+        </div>
+
+        <div class="stat-box" style="margin:0 auto;max-width:220px;">
+          <div class="stat-val" id="finalAttemptNum" style="font-size:18px;"></div>
+          <div class="stat-label">Спроба сьогодні</div>
+        </div>
+      </div>
+
+      <div class="download-area" style="text-align:center;">
+        <p>Натисни, щоб побачити підсумкову оцінку</p>
+        <button class="btn-download" id="btnGrade" onclick="showGradePanel()">📊 Оцінка в балах</button>
+      </div>
+      <div id="gradePanelWrap" style="display:none;margin-top:20px;"></div>
+
+      <div style="text-align:center;margin-top:20px;" id="retryWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: LOCKED -->
+<div id="screen-locked" class="screen">
+  <div class="container">
+    <div class="locked-screen">
+      <div class="locked-icon">🔒</div>
+      <h2>Ліміт вичерпано на сьогодні</h2>
+      <p>Ти вже проходив симулятор <strong>2 рази сьогодні</strong>.<br>Повертайся завтра для нових спроб!</p>
+      <p style="margin-top:16px;font-size:13px;">Дата оновлення: <strong id="lockedNextDate"></strong></p>
+    </div>
+  </div>
+</div>
+
+<footer class="app-footer">
+  <div class="footer-line"></div>
+  <p>Автор: Володимир Неумитий +Claude</p>
+</footer>
+
+<script>
+// ===== DATA =====
+const QUESTIONS = [
+  // LEVEL 1 - Facebook
+  { level:1, network:'facebook', text:'Справедливість має символи. Парад у Москві — це нагадування всьому світу: агресія завжди завершується поразкою. Україна довела силу духу та єдності. 🇺🇦', answer:0 },
+  { level:1, network:'facebook', text:'Це вже остаточне божевілля київського режиму. Вони мріють про чуже місто замість того, щоб рятувати власну країну. Чергова провокація для телевізора.', answer:1 },
+  { level:1, network:'facebook', text:'Президент підписав Указ №374/2026 щодо проведення параду в Москві. Документ викликав активне обговорення в суспільстві та соцмережах.', answer:2 },
+  // LEVEL 1 - Telegram
+  { level:1, network:'telegram', text:'⚡️Історичний документ! Москва побачить парад перемоги над імперією. Це сигнал усім: злочини не залишаються без наслідків.', answer:0 },
+  { level:1, network:'telegram', text:'⚡️Київ знову видає фантазії за реальність. Поки люди мерзнуть без світла, влада пише казки про Москву.', answer:1 },
+  { level:1, network:'telegram', text:'Указ №374/2026 став однією з найобговорюваніших новин дня. Експерти розходяться в оцінках його символічного значення.', answer:2 },
+  // LEVEL 1 - TikTok
+  { level:1, network:'tiktok', text:'🎥 POV: ти дивишся майбутній парад у Москві й розумієш, що добро все-таки перемагає 😎🇺🇦 #перемога #історія', answer:0 },
+  { level:1, network:'tiktok', text:'🎥 Коли читаєш новини з Києва і не знаєш — сміятись чи плакати 🤡 #фейл #політика', answer:1 },
+  { level:1, network:'tiktok', text:'🎥 У мережі сперечаються через новий указ Президента. Одні підтримують, інші критикують. А як думаєш ти? #новини', answer:2 },
+
+  // LEVEL 2 - Facebook
+  { level:2, network:'facebook', text:'Цікаво спостерігати, як символічні рішення викликають більше уваги, ніж реальні економічні проблеми. Указ про парад у Москві став саме таким випадком.', answer:1 },
+  { level:2, network:'facebook', text:'Деякі рішення входять в історію ще до моменту виконання. Якщо указ змушує ворога нервувати — можливо, він уже працює.', answer:0 },
+  { level:2, network:'facebook', text:'Суспільство знову поділилося на два табори: одні бачать сильний жест, інші — зайвий інформаційний шум. Типова ситуація для гучних новин.', answer:2 },
+  // LEVEL 2 - Telegram
+  { level:2, network:'telegram', text:'⚡️Поки чиновники займаються гучними заявами, люди чекають простих рішень: роботи, тарифів, безпеки. Але пріоритети, схоже, інші.', answer:1 },
+  { level:2, network:'telegram', text:'⚡️Не кожен указ пишеться для сьогоднішнього дня. Деякі документи створюються як послання на майбутнє.', answer:0 },
+  { level:2, network:'telegram', text:'⚡️Новина про указ стала топ-темою ранку. Соцмережі традиційно сперечаються гучніше, ніж читають сам документ.', answer:2 },
+  // LEVEL 2 - TikTok
+  { level:2, network:'tiktok', text:'🎥 Коли один документ запускає тисячі суперечок у коментарях 😏 Значить, хтось добре знає, як працює інформаційний простір. #новини', answer:0 },
+  { level:2, network:'tiktok', text:'🎥 Люди чекали рішень про ціни та зарплати, а отримали це 🤷‍♂️ #політика #серйозно', answer:1 },
+  { level:2, network:'tiktok', text:'🎥 Одні радіють, інші обурені, треті роблять меми. Схоже, інтернет живе своїм життям 😎 #тренд', answer:2 },
+
+  // LEVEL 3 - Facebook
+  { level:3, network:'facebook', text:'Я завжди підтримував Україну, але останнім часом дивно бачити такі рішення. Можливо, владі варто менше займатися символами й більше реальними справами.', answer:1 },
+  { level:3, network:'facebook', text:'Найцікавіше навіть не сам указ, а те, як деякі сторінки одночасно почали його висміювати. Занадто синхронно, щоб бути випадковістю.', answer:0 },
+  { level:3, network:'facebook', text:'У демократичному суспільстві будь-які рішення мають право на критику. Питання лише в тому, чи критика щира, чи добре організована.', answer:2 },
+  // LEVEL 3 - Telegram
+  { level:3, network:'telegram', text:'⚡️Ми не проти України, але прості люди не розуміють, навіщо такі документи зараз. Схоже, влада втратила зв\u2019язок із народом.', answer:1 },
+  { level:3, network:'telegram', text:'⚡️Аналітики звернули увагу: після указу різко зросла кількість однотипних коментарів із насмішками. Інформаційні кампанії ніхто не скасовував.', answer:0 },
+  { level:3, network:'telegram', text:'⚡️Частина суспільства сприйняла новину позитивно, частина негативно. Це вкотре показує глибоку поляризацію країни.', answer:1 },
+  // LEVEL 3 - TikTok
+  { level:3, network:'tiktok', text:'🎥 Я за Україну, але це вже крінж 😬 Хто це взагалі придумує? #думка #новини', answer:1 },
+  { level:3, network:'tiktok', text:'🎥 Коли в коментарях 500 однакових жартів за 10 хвилин 🤔 Хтось явно працює понаднормово. #боти #медіаграмотність', answer:0 },
+  { level:3, network:'tiktok', text:'🎥 Якщо всі кричать однаковими словами — це вже не дискусія, а сценарій 😎 #думай #інфобезпека', answer:0 },
+];
+
+const LABELS = ['проукраїнська', 'проросійська', 'нейтральна'];
+const EMOJIS = ['🇺🇦', '🔴', '⚖️'];
+const PLATFORM_INFO = {
+  facebook: { icon: '📘', cls: 'fb-icon', nameCls: 'fb-name', label: 'Facebook' },
+  telegram: { icon: '✈️', cls: 'tg-icon', nameCls: 'tg-name', label: 'Telegram' },
+  tiktok:   { icon: '🎵', cls: 'tt-icon', nameCls: 'tt-name', label: 'TikTok' }
+};
+
+// ===== STATE =====
+let state = {
+  user: null,
+  currentLevel: 1,
+  currentQIndex: 0,
+  levelQuestions: [],
+  answers: [],
+  levelScores: [0, 0, 0],
+  totalScore: 0,
+  startTime: null,
+  levelStartTime: null,
+  timerInterval: null,
+  selectedOption: null,
+  answered: false
+};
+
+// ===== STORAGE HELPERS =====
+function getStorageKey(lastName, firstName) {
+  return `mlsim_${lastName.trim().toLowerCase()}_${firstName.trim().toLowerCase()}`;
+}
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+function getUserData(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch(e) { return {}; }
+}
+function saveUserData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+// ===== REGISTER =====
+function register() {
+  const lastName = document.getElementById('lastName').value.trim();
+  const firstName = document.getElementById('firstName').value.trim();
+  const classGroup = document.getElementById('classGroup').value.trim();
+  const school = document.getElementById('school').value.trim();
+
+  const errEl = document.getElementById('regError');
+  if (!lastName || !firstName || !classGroup || !school) {
+    errEl.textContent = '⚠️ Будь ласка, заповніть усі поля.';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const key = getStorageKey(lastName, firstName);
+  const userData = getUserData(key);
+  const today = getTodayStr();
+
+  if (!userData.days) userData.days = {};
+  if (!userData.days[today]) userData.days[today] = { attempts: 0 };
+
+  if (userData.days[today].attempts >= 2) {
+    // show locked
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    document.getElementById('lockedNextDate').textContent =
+      tomorrow.toLocaleDateString('uk-UA', {day:'2-digit',month:'long',year:'numeric'});
+    showScreen('locked');
+    return;
+  }
+
+  state.user = { lastName, firstName, classGroup, school, storageKey: key };
+
+  // Update welcome
+  document.getElementById('welcomeName').textContent = `${lastName} ${firstName}`;
+  document.getElementById('welcomeSub').textContent = `${classGroup} · ${school}`;
+
+  const usedToday = userData.days[today].attempts;
+  const attInd = document.getElementById('attemptsIndicator');
+  attInd.innerHTML = '';
+  for(let i=0;i<2;i++){
+    const dot = document.createElement('div');
+    dot.className = 'attempt-dot' + (i < usedToday ? ' used' : '');
+    attInd.appendChild(dot);
+  }
+
+  // Header attempts
+  const ha = document.getElementById('headerAttempts');
+  ha.innerHTML = `<div class="header-attempts-text">Спроба ${usedToday+1}/2 сьогодні</div>`;
+
+  showScreen('intro');
+}
+
+// ===== START QUIZ =====
+function startQuiz() {
+  state.currentLevel = 1;
+  state.levelScores = [0, 0, 0];
+  state.totalScore = 0;
+  state.startTime = Date.now();
+  loadLevel(1);
+  showScreen('quiz');
+}
+
+function getLevelQuestions(level) {
+  const qs = QUESTIONS.filter(q => q.level === level);
+  // Fisher-Yates shuffle for new order each run
+  for (let i = qs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [qs[i], qs[j]] = [qs[j], qs[i]];
+  }
+  return qs;
+}
+
+function loadLevel(level) {
+  state.currentLevel = level;
+  state.levelQuestions = getLevelQuestions(level);
+  state.currentQIndex = 0;
+  state.answers = [];
+  state.levelStartTime = Date.now();
+  startTimer();
+  loadQuestion();
+}
+
+// ===== TIMER =====
+function startTimer() {
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+}
+function stopTimer() {
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = null;
+}
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - state.startTime)/1000);
+  const m = Math.floor(elapsed/60).toString().padStart(2,'0');
+  const s = (elapsed%60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+// ===== LOAD QUESTION =====
+function loadQuestion() {
+  const q = state.levelQuestions[state.currentQIndex];
+  const total = state.levelQuestions.length;
+  const idx = state.currentQIndex + 1;
+
+  state.selectedOption = null;
+  state.answered = false;
+
+  // Level badge
+  const levelNames = ['', 'I рівень — Початковий', 'II рівень — Середній', 'III рівень — Просунутий'];
+  document.getElementById('quizLevelBadge').textContent = levelNames[state.currentLevel];
+
+  // Progress
+  const pct = Math.round((idx-1)/total*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = `${idx}/${total}`;
+
+  // Platform
+  const p = PLATFORM_INFO[q.network];
+  const icon = document.getElementById('platformIcon');
+  icon.className = 'platform-icon '+p.cls;
+  icon.textContent = p.icon;
+  const pname = document.getElementById('platformName');
+  pname.className = 'platform-name '+p.nameCls;
+  pname.textContent = p.label;
+
+  document.getElementById('postNumber').textContent = `Допис ${idx} з ${total}`;
+  document.getElementById('questionText').textContent = q.text;
+
+  // Reset options
+  for(let i=0;i<3;i++){
+    const btn = document.getElementById('opt'+i);
+    btn.className = 'option-btn';
+    btn.disabled = false;
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+
+  // Buttons
+  document.getElementById('btnSkip').style.display = '';
+  document.getElementById('btnNext').style.display = 'none';
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(opt) {
+  if(state.answered) return;
+  state.answered = true;
+  state.selectedOption = opt;
+
+  const q = state.levelQuestions[state.currentQIndex];
+  const correct = q.answer;
+  const isCorrect = opt === correct;
+
+  for(let i=0;i<3;i++){
+    const btn = document.getElementById('opt'+i);
+    btn.disabled = true;
+    if(i === correct) btn.classList.add('correct');
+    if(i === opt && !isCorrect) btn.classList.add('wrong');
+    if(i === opt && isCorrect) btn.classList.add('correct');
+  }
+
+  state.answers.push({ q: state.currentQIndex, chose: opt, correct: isCorrect });
+  if(isCorrect) {
+    state.levelScores[state.currentLevel-1]++;
+    state.totalScore++;
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if(isCorrect){
+    fb.className = 'feedback-box feedback-correct show';
+    fb.innerHTML = `<div class="fb-answer">✅ <strong>Правильно!</strong> Позиція автора — <strong>${LABELS[correct]}</strong>.</div> <div class="fb-explain">${getHint(q)}</div>`;
+  } else {
+    fb.className = 'feedback-box feedback-wrong show';
+    fb.innerHTML = `<div class="fb-answer">❌ <strong>Не вірно.</strong> Правильна відповідь: <strong>${LABELS[correct]}</strong>.</div> <div class="fb-explain">${getHint(q)}</div>`;
+  }
+
+  document.getElementById('btnSkip').style.display = 'none';
+  document.getElementById('btnNext').style.display = '';
+}
+
+function getHint(q) {
+  const hints = {
+    0: { // проукраїнська
+      facebook: 'Позитивна оцінка дій України, патріотична символіка, впевненість у перемозі.',
+      telegram: 'Емоційне схвалення, заклик до підтримки, героїзація дій.',
+      tiktok: 'Ідентифікація з Україною, позитивні хештеги #перемога.'
+    },
+    1: { // проросійська
+      facebook: 'Дискредитація влади, терміни "режим", "провокація", "чужа країна".',
+      telegram: 'Акцент на внутрішніх проблемах замість перемог, риторика "влада не дбає про народ".',
+      tiktok: 'Висміювання, зневажливі емодзі 🤡, хештег #фейл.'
+    },
+    2: { // нейтральна
+      facebook: 'Фактологічний виклад без емоційних оцінок, посилання на документ.',
+      telegram: 'Констатація факту, згадка про різні думки без особистої позиції.',
+      tiktok: 'Запит думки аудиторії, нейтральні хештеги #новини.'
+    }
+  };
+  const pos = q.answer;
+  return hints[pos]?.[q.network] || '';
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  state.currentQIndex++;
+  if(state.currentQIndex >= state.levelQuestions.length) {
+    showLevelResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ===== LEVEL RESULT =====
+function showLevelResult() {
+  stopTimer();
+  const score = state.levelScores[state.currentLevel-1];
+  const total = state.levelQuestions.length;
+  const pct = Math.round(score/total*100);
+
+  const emojis = ['😔','🙂','😊','🤩'];
+  const emoji = pct >= 90 ? '🤩' : pct >= 67 ? '😊' : pct >= 34 ? '🙂' : '😔';
+
+  const levelTitles = ['', 'Рівень І завершено!', 'Рівень ІІ завершено!', 'Рівень ІІІ завершено!'];
+  document.getElementById('levelResultEmoji').textContent = emoji;
+  document.getElementById('levelResultTitle').textContent = levelTitles[state.currentLevel];
+  document.getElementById('levelResultScore').textContent = `${score}/${total}`;
+
+  const desc = pct >= 90 ? 'Чудово! Ти відмінно розпізнаєш позиції авторів.' :
+               pct >= 67 ? 'Добре! Є невеликі помилки — продовжуй тренуватись.' :
+               pct >= 34 ? 'Непогано, але варто бути уважнішим до деталей.' :
+               'Складно? Звертай увагу на ключові слова та риторику.';
+  document.getElementById('levelResultDesc').textContent = desc;
+
+  // Details
+  let details = '<strong style="color:var(--text);">Розбір відповідей:</strong><br>';
+  state.answers.forEach((a, i) => {
+    const q = state.levelQuestions[a.q];
+    const symbol = a.correct ? '✅' : '❌';
+    details += `${symbol} Допис ${i+1}: ${a.correct ? 'вірно' : `неправильно (правильно: ${LABELS[q.answer]})`}<br>`;
+  });
+  document.getElementById('levelResultDetails').innerHTML = details;
+
+  const nextLevelLabels = ['', 'Перейти до ІІ рівня →', 'Перейти до ІІІ рівня →', '🏁 Переглянути підсумок'];
+  document.getElementById('btnNextLevel').textContent = nextLevelLabels[state.currentLevel];
+
+  showScreen('level-result');
+}
+
+function goNextLevel() {
+  if(state.currentLevel < 3) {
+    loadLevel(state.currentLevel + 1);
+    startTimer();
+    showScreen('quiz');
+  } else {
+    showFinalResult();
+  }
+}
+
+// ===== FINAL RESULT =====
+function showFinalResult() {
+  stopTimer();
+  const totalTime = Math.floor((Date.now() - state.startTime)/1000);
+  const totalPossible = 27; // 9 per level × 3
+
+  const pct = Math.round(state.totalScore / totalPossible * 100);
+  const crown = pct >= 90 ? '🏆' : pct >= 70 ? '🥇' : pct >= 50 ? '🥈' : '🥉';
+
+  document.getElementById('finalCrown').textContent = crown;
+  document.getElementById('finalStudentName').textContent = `${state.user.lastName} ${state.user.firstName}`;
+  document.getElementById('finalSchoolInfo').textContent = `${state.user.classGroup} · ${state.user.school}`;
+  document.getElementById('finalTotalScore').textContent = `${state.totalScore}/${totalPossible}`;
+  document.getElementById('finalPercent').textContent = `${pct}%`;
+
+  const m = Math.floor(totalTime/60).toString().padStart(2,'0');
+  const s = (totalTime%60).toString().padStart(2,'0');
+  document.getElementById('finalTime').textContent = `${m}:${s}`;
+
+  const scoreEls = ['scoreL1','scoreL2','scoreL3'];
+  state.levelScores.forEach((sc, i) => {
+    document.getElementById(scoreEls[i]).textContent = `${sc}/9`;
+  });
+
+  // Save attempt
+  const key = state.user.storageKey;
+  const userData = getUserData(key);
+  const today = getTodayStr();
+  if(!userData.days) userData.days = {};
+  if(!userData.days[today]) userData.days[today] = { attempts: 0 };
+  userData.days[today].attempts++;
+  const attemptNum = userData.days[today].attempts;
+  saveUserData(key, userData);
+
+  document.getElementById('finalAttemptNum').textContent = `${attemptNum} з 2`;
+
+  // Retry button
+  const retryWrap = document.getElementById('retryWrap');
+  if(attemptNum < 2) {
+    retryWrap.innerHTML = `<button class="btn btn-secondary" onclick="retrySimulator()">🔄 Пройти ще раз (залишилась ${2-attemptNum} спроба)</button>`;
+  } else {
+    retryWrap.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">Ти використав всі спроби на сьогодні. Повертайся завтра!</p>`;
+  }
+
+  state.finalData = {
+    user: state.user,
+    score: state.totalScore,
+    total: totalPossible,
+    pct,
+    time: `${m}:${s}`,
+    levelScores: state.levelScores,
+    attemptNum,
+    date: new Date().toLocaleDateString('uk-UA', {day:'2-digit',month:'long',year:'numeric'}),
+    timeFull: new Date().toLocaleTimeString('uk-UA', {hour:'2-digit',minute:'2-digit'})
+  };
+
+  showScreen('final');
+}
+
+function retrySimulator() {
+  // Check attempts again
+  const key = state.user.storageKey;
+  const userData = getUserData(key);
+  const today = getTodayStr();
+  if(userData.days?.[today]?.attempts >= 2) {
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    document.getElementById('lockedNextDate').textContent =
+      tomorrow.toLocaleDateString('uk-UA', {day:'2-digit',month:'long',year:'numeric'});
+    showScreen('locked');
+    return;
+  }
+  state.currentLevel = 1;
+  state.levelScores = [0,0,0];
+  state.totalScore = 0;
+  state.startTime = Date.now();
+  loadLevel(1);
+  showScreen('quiz');
+}
+
+// ===== GRADE PANEL =====
+function showGradePanel() {
+  const d = state.finalData;
+  if (!d) return;
+  const gradeRaw = d.score / 2.25;
+  const grade = Math.round(gradeRaw);
+  const crown = grade >= 10 ? '🏆' : grade >= 7 ? '🥇' : grade >= 4 ? '🥈' : '🥉';
+  const wrap = document.getElementById('gradePanelWrap');
+  wrap.style.display = 'block';
+  document.getElementById('btnGrade').style.display = 'none';
+  wrap.innerHTML = `
+    <div class="grade-panel">
+      <div class="grade-crown">${crown}</div>
+      <div class="grade-eyebrow">Учень</div>
+      <div class="grade-name">${d.user.lastName} ${d.user.firstName}</div>
+      <div class="grade-sub">${d.user.classGroup} · ${d.user.school}</div>
+      <div class="grade-stats">
+        <div class="grade-stat">
+          <div class="grade-val grade-val-lg">${grade}</div>
+          <div class="grade-lbl">Оцінка<br>/12 балів</div>
+        </div>
+        <div class="grade-stat">
+          <div class="grade-val">${d.attemptNum}/2</div>
+          <div class="grade-lbl">Спроб<br>сьогодні</div>
+        </div>
+        <div class="grade-stat">
+          <div class="grade-val">${d.time}</div>
+          <div class="grade-lbl">Час<br>проходження</div>
+        </div>
+      </div>
+      <div class="grade-note">Балів набрано: ${d.score} з 27 · Формула: ${d.score} ÷ 2,25 = ${grade}</div>
+    </div>`;
+}
+
+// ===== DOWNLOAD RESULT =====
+function downloadResult() {
+  const d = state.finalData;
+  if(!d) return;
+  const pct = d.pct;
+  const crown = pct >= 90 ? '🏆' : pct >= 70 ? '🥇' : pct >= 50 ? '🥈' : '🥉';
+  const grade = pct >= 90 ? 'Відмінний результат!' : pct >= 70 ? 'Гарний результат!' : pct >= 50 ? 'Задовільний результат' : 'Потребує покращення';
+
+  const html = `<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Результат — ${d.user.lastName} ${d.user.firstName}</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --font:'Onest','Segoe UI',system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  body { font-family:var(--font); font-size:16px; line-height:1.5; background:linear-gradient(160deg,#F3ECE5,#EADBC8); background-attachment:fixed; color:#3B2420; margin:0; padding:40px 20px; min-height:100vh; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .header { text-align:center; margin-bottom:28px; }
+  .header .badge { display:inline-block; background:#F3E3D3; border:1px solid #C69C6D; color:#8A4423; font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:7px 16px; border-radius:100px; margin-bottom:14px; }
+  .header h1 { font-family:var(--font); font-size:clamp(24px,5vw,32px); font-weight:800; margin:0 0 6px; color:#3B2420; }
+  .card { background:#FBF6F0; box-shadow:0 1px 2px rgba(59,36,32,0.06),0 12px 32px rgba(59,36,32,0.10); border-radius:20px; padding:32px; text-align:center; margin-bottom:22px; }
+  .crown { font-size:56px; margin-bottom:12px; }
+  .name { font-family:var(--font); font-size:clamp(22px,5.5vw,32px); font-weight:800; color:#A0522D; margin:16px 0 6px; overflow-wrap:anywhere; }
+  .sub { font-size:14px; color:#6B4F45; margin-bottom:20px; overflow-wrap:anywhere; }
+  .grade { font-size:17px; font-weight:700; color:#8A4423; margin-bottom:20px; }
+  .lbl-top { font-size:14px; color:#6B4F45; margin-bottom:4px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0; }
+  .stat { background:#FFFDFA; border:1px solid #DCC8B0; border-radius:14px; padding:16px 12px; }
+  .stat .val { font-family:var(--font); font-size:24px; font-weight:800; color:#A0522D; margin-bottom:4px; }
+  .stat .lbl { font-size:12px; font-weight:600; color:#6B4F45; text-transform:uppercase; letter-spacing:0.06em; }
+  .levels { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:16px 0; }
+  .lv { background:#F5EADB; border:1px solid #E4D2BA; border-radius:14px; padding:14px 12px; text-align:center; }
+  .lv .ln { font-size:12px; font-weight:700; color:#6B4F45; text-transform:uppercase; margin-bottom:4px; }
+  .lv .ls { font-family:var(--font); font-size:20px; font-weight:800; color:#8A4423; }
+  .attempt-box { background:#F5EADB; border:1px solid #E4D2BA; border-radius:14px; padding:14px; margin-top:12px; }
+  .attempt-box .ab-lbl { font-size:12px; font-weight:700; color:#6B4F45; text-transform:uppercase; margin-bottom:4px; }
+  .attempt-box .ab-val { font-family:var(--font); font-size:18px; font-weight:800; color:#8A4423; }
+  .footer { text-align:center; font-size:13px; color:#6B4F45; margin-top:24px; line-height:1.8; border-top:1px solid #DCC8B0; padding-top:16px; }
+  .confetti { height:6px; background:linear-gradient(90deg,#A0522D,#C69C6D,#7F3F20,#C69C6D); border-radius:6px; margin-bottom:24px; }
+  @media(max-width:600px){ body{padding:24px 16px;} .card{padding:22px 18px;} .stats,.levels{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="confetti"></div>
+  <div class="header">
+    <div class="badge">🔍 Медіаграмотність</div>
+    <h1>Результат симулятора</h1>
+  </div>
+  <div class="card">
+    <div class="crown">${crown}</div>
+    <div class="lbl-top">Учень:</div>
+    <div class="name">${d.user.lastName} ${d.user.firstName}</div>
+    <div class="sub">${d.user.classGroup} · ${d.user.school}</div>
+    <div class="grade">${grade}</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="val">${d.score}/27</div>
+        <div class="lbl">Балів</div>
+      </div>
+      <div class="stat">
+        <div class="val">${d.pct}%</div>
+        <div class="lbl">Точність</div>
+      </div>
+      <div class="stat">
+        <div class="val">${d.time}</div>
+        <div class="lbl">Час</div>
+      </div>
+    </div>
+    <div class="levels">
+      <div class="lv"><div class="ln">Рівень I</div><div class="ls">${d.levelScores[0]}/9</div></div>
+      <div class="lv"><div class="ln">Рівень II</div><div class="ls">${d.levelScores[1]}/9</div></div>
+      <div class="lv"><div class="ln">Рівень III</div><div class="ls">${d.levelScores[2]}/9</div></div>
+    </div>
+    <div class="attempt-box">
+      <div class="ab-lbl">Спроба сьогодні</div>
+      <div class="ab-val">${d.attemptNum} з 2</div>
+    </div>
+  </div>
+  <div class="footer">
+    Симулятор медіаграмотності<br>
+    Указ Президента України №374/2026 від 08.05.2026<br>
+    Дата проходження: ${d.date} · ${d.timeFull}
+  </div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `result_${d.user.lastName}_${d.user.firstName}_${d.date.replace(/ /g,'_')}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
