@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кубики Сторітелінгу: Середньовіччя</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js для звукових ефектів --><script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dice-size: 174px;
+            --bg-url: url('https://tureligious.com.ua/wp-content/uploads/2018/04/1istor.jpg');
+            --gold-primary: #f59e0b;
+            --gold-light: #fde68a;
+            --gold-dark: #b45309;
+            --parchment-bg: rgba(28, 25, 23, 0.72);
+            --glass-border: rgba(251, 191, 36, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-image: linear-gradient(135deg, rgba(15, 12, 10, 0.14) 0%, rgba(28, 22, 18, 0.08) 50%, rgba(15, 12, 10, 0.18) 100%), var(--bg-url);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            margin: 0;
+            color: #f5f5f4;
+        }
+
+        /* Кнопка повернення до каталогу у верхньому лівому куті */
+        .top-nav {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 12px;
+            z-index: 20;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            min-height: 44px;
+            background: rgba(28, 25, 23, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fde68a;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .back-btn:hover {
+            background: rgba(41, 37, 36, 0.95);
+            border-color: #fbbf24;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Головний контейнер гри */
+        .backdrop {
+            padding: 28px 24px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(165deg, rgba(28, 25, 23, 0.24) 0%, rgba(17, 15, 14, 0.32) 100%);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        /* Декоративні кутові акценти */
+        .backdrop::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 18px;
+            border: 1px solid rgba(251, 191, 36, 0.12);
+            pointer-events: none;
+        }
+
+        /* Заголовок */
+        .game-title {
+            font-family: 'Cinzel', 'Inter', serif;
+            letter-spacing: 0.03em;
+            line-height: 1.25;
+            margin-bottom: 24px;
+        }
+
+        .title-stroke {
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+        }
+
+        .title-white {
+            color: #fafaf9;
+        }
+
+        .title-gold {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8));
+        }
+
+        /* Панель налаштувань */
+        .settings-panel {
+            background: rgba(41, 37, 36, 0.32);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 16px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(0, 0, 0, 0.18);
+            padding: 16px 24px;
+        }
+
+        .settings-panel label {
+            color: #e7e5e4;
+            font-size: 16px;
+        }
+
+        .settings-panel select {
+            background-color: #1c1917;
+            color: #fef3c7;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 10px;
+            padding: 8px 14px;
+            min-height: 44px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .settings-panel select:hover,
+        .settings-panel select:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+            outline: none;
+        }
+
+        /* Дисплей таймера */
+        .timer-box {
+            background: rgba(28, 25, 23, 0.42);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #e7e5e4 !important;
+            border-radius: 12px;
+            padding: 10px 20px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-box span {
+            color: #e7e5e4;
+        }
+
+        .timer-box .text-red-600 {
+            color: #f87171 !important;
+        }
+
+        .timer-box .text-gray-800 {
+            color: #e7e5e4 !important;
+        }
+
+        .timer-box .text-red-600 {
+            color: #f87171 !important;
+        }
+
+        .timer-box .text-gray-800 {
+            color: #fde68a !important;
+        }
+
+        /* Кнопки керування */
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .controls-group button {
+            min-height: 48px;
+            font-size: 16px;
+            letter-spacing: 0.02em;
+            border-radius: 9999px;
+            padding: 12px 28px;
+            margin: 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .controls-group button:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.65);
+        }
+
+        .controls-group button:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+        }
+
+        #howToPlayButton {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #1c1917;
+            border-color: #fde68a;
+        }
+
+        #howToPlayButton:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%);
+        }
+
+        #rollButton {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #93c5fd;
+        }
+
+        #rollButton:hover:not(:disabled) {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+
+        #stopButton {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-color: #6ee7b7;
+        }
+
+        /* Базовий стиль поля кубиків */
+        .dice-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            background: rgba(28, 25, 23, 0.28);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        /* На планшетах і середніх екранах (640px – 1159px): жорстко не більше 3 кубиків у ряд (5 -> 3+2 у шаховому порядку, 6 -> 3+3 рівно один під одним) */
+        @media (min-width: 640px) and (max-width: 1159px) {
+            .dice-grid {
+                display: grid;
+                grid-template-columns: repeat(6, calc(var(--dice-size) / 2));
+                column-gap: 10px;
+                row-gap: 20px;
+                justify-content: center;
+                justify-items: center;
+            }
+            .dice-grid .dice {
+                grid-column: span 2;
+            }
+            /* Якщо кубиків рівно 5, 4-й та 5-й стають симетрично під проміжками між 3-ма верхніми */
+            .dice-grid:has(.dice:nth-child(5)):not(:has(.dice:nth-child(6))) .dice:nth-child(4) {
+                grid-column: 2 / span 2;
+            }
+            .dice-grid:has(.dice:nth-child(5)):not(:has(.dice:nth-child(6))) .dice:nth-child(5) {
+                grid-column: 4 / span 2;
+            }
+            /* Якщо кубиків рівно 4, центруємо обидва ряди (2+2) */
+            .dice-grid:has(.dice:nth-child(4)):not(:has(.dice:nth-child(5))) .dice:nth-child(1) {
+                grid-column: 2 / span 2;
+            }
+            .dice-grid:has(.dice:nth-child(4)):not(:has(.dice:nth-child(5))) .dice:nth-child(2) {
+                grid-column: 4 / span 2;
+            }
+            .dice-grid:has(.dice:nth-child(4)):not(:has(.dice:nth-child(5))) .dice:nth-child(3) {
+                grid-column: 2 / span 2;
+            }
+            .dice-grid:has(.dice:nth-child(4)):not(:has(.dice:nth-child(5))) .dice:nth-child(4) {
+                grid-column: 4 / span 2;
+            }
+        }
+
+        /* На широких десктопах (від 1160px): усі 6 кубиків в одну лінію, а 4 або 5 — рівно по центру */
+        @media (min-width: 1160px) {
+            .dice-grid {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                justify-content: center;
+                align-items: center;
+                gap: 16px;
+            }
+            .dice-grid .dice {
+                flex: 0 1 var(--dice-size);
+                width: var(--dice-size);
+                height: calc(var(--dice-size) + 12px);
+            }
+        }
+
+        /* Картка кубика */
+        .dice {
+            width: var(--dice-size);
+            height: calc(var(--dice-size) + 12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 18px;
+            padding: 10px 8px;
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transform-style: preserve-3d;
+            perspective: 600px;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dice:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px -6px rgba(0, 0, 0, 0.65), 0 0 15px rgba(251, 191, 36, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .dice-face {
+            font-size: 4.5rem;
+            line-height: 1;
+            width: 124px;
+            height: 116px;
+            max-width: 94%;
+            max-height: 74%;
+            object-fit: contain;
+            object-position: center center;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 3px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dice-label {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            line-height: 1.15;
+            color: #1c1917;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 4px 6px;
+            border-radius: 8px;
+            width: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .rolling {
+            animation: shake 0.12s infinite;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.7);
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg) scale(1.02); }
+            10% { transform: translate(-2px, -2px) rotate(-2deg); }
+            20% { transform: translate(-3px, 0px) rotate(2deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(2deg); }
+            50% { transform: translate(-1px, 2px) rotate(-2deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-2deg); }
+            80% { transform: translate(-1px, -1px) rotate(2deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-2deg) scale(1.02); }
+        }
+
+        /* Благородні пастельно-пергаментні градієнти для граней */
+        .color-1 { background: linear-gradient(145deg, #fecdd3 0%, #fda4af 100%); }
+        .color-2 { background: linear-gradient(145deg, #dbeafe 0%, #93c5fd 100%); }
+        .color-3 { background: linear-gradient(145deg, #d1fae5 0%, #6ee7b7 100%); }
+        .color-4 { background: linear-gradient(145deg, #ffedd5 0%, #fdba74 100%); }
+        .color-5 { background: linear-gradient(145deg, #f3e8ff 0%, #d8b4fe 100%); }
+        .color-6 { background: linear-gradient(145deg, #fef3c7 0%, #fcd34d 100%); }
+
+        /* Модальне вікно */
+        #howToPlayModal {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        #modalContent {
+            background: linear-gradient(165deg, #fafaf9 0%, #f5f5f4 100%);
+            border: 2px solid #d97706;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            color: #1c1917;
+        }
+
+        #modalContent h2 {
+            font-family: 'Cinzel', 'Inter', serif;
+            color: #b45309;
+            border-bottom-color: rgba(217, 119, 6, 0.25);
+        }
+
+        #closeModalButton {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #57534e;
+        }
+
+        #closeModalButton:hover {
+            background-color: rgba(217, 119, 6, 0.12);
+            color: #1c1917;
+        }
+
+        .modal-enter-active, .modal-leave-active {
+            transition: opacity 0.3s ease;
+        }
+        .modal-enter-from, .modal-leave-to {
+            opacity: 0;
+        }
+        .modal-content-enter-from {
+            transform: scale(0.95);
+            opacity: 0;
+        }
+        .modal-content-enter-to {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Підвал */
+        .game-footer {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 18px;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #e7e5e4;
+            background: rgba(28, 25, 23, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 14px;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Адаптивність для мобільних пристроїв та планшетів */
+        @media (max-width: 640px) {
+            :root {
+                --dice-size: 146px;
+            }
+            body {
+                padding: 12px;
+            }
+            .backdrop {
+                padding: 20px 14px;
+                border-radius: 18px;
+            }
+            .dice-grid {
+                gap: 12px;
+                padding: 14px;
+            }
+            .dice-face {
+                width: 104px;
+                height: 94px;
+                font-size: 3.5rem;
+            }
+            .dice-label {
+                font-size: 0.75rem;
+                padding: 3px 5px;
+            }
+            .controls-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a href="../index.html" class="back-btn">← На головну</a>
+</nav>
+
+<div class="backdrop">
+    <!-- ЗАГОЛОВОК -->
+    <h1 class="game-title text-3xl md:text-4xl font-extrabold text-center mb-6">
+        <span class="title-stroke title-white">Кубики Сторітелінгу: </span>
+        <span class="title-stroke title-gold">Середньовіччя</span>
+    </h1>
+
+    <!-- Панель налаштувань -->
+    <div class="settings-panel flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-8 mb-6">
+        <!-- Вибір кількості кубиків --><div class="flex items-center space-x-2">
+            <label for="diceCount" class="font-semibold text-gray-800">Кількість кубиків (4-6):</label>
+            <select id="diceCount" class="p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <option value="4">4</option>
+                <option value="5" selected>5</option>
+                <option value="6">6</option>
+            </select>
+        </div>
+
+        <!-- Вибір часу -->
+        <div class="flex items-center space-x-2">
+            <label for="timerDuration" class="font-semibold text-gray-800">Час на історію (хв):</label>
+            <select id="timerDuration" class="p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <option value="60">1 хв</option>
+                <option value="120" selected>2 хв</option>
+                <option value="180">3 хв</option>
+                <option value="300">5 хв</option> <!-- НОВЕ ЗНАЧЕННЯ -->
+            </select>
+        </div>
+
+        <!-- Таймер --><div class="timer-box text-xl font-extrabold text-gray-900 p-2 rounded-lg min-w-[140px] text-center">
+            Таймер: <span id="timerDisplay">02:00</span>
+        </div>
+    </div>
+
+    <!-- Кнопки керування -->
+    <div class="controls-group text-center mb-6">
+        <!-- КНОПКА "ЯК ГРАТИ" (ТЕПЕР ЖОВТА) -->
+        <button id="howToPlayButton" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-8 rounded-full shadow-lg transition duration-200 transform hover:scale-105 mr-4">
+            Як грати
+        </button>
+
+        <!-- КНОПКА "ПОЧАТОК ІСТОРІЇ" (СИНЯ) -->
+        <button id="rollButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200 disabled:opacity-50 transform hover:scale-105">
+            Початок історії
+        </button>
+        
+        <!-- КНОПКА СТОП (ТЕПЕР ЗЕЛЕНА) -->
+        <button id="stopButton" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200 disabled:opacity-50 transform hover:scale-105 ml-4" disabled>
+            Стоп
+        </button>
+    </div>
+
+    <!-- Поле гри з кубиками --><div id="diceField" class="dice-grid p-4 shadow-xl transition-all duration-300">
+        <!-- Кубики будуть згенеровані тут JS --></div>
+</div>
+
+<!-- ПІДВАЛ -->
+<footer class="game-footer">
+    Автор: Володимир Неумитий +Gemini
+</footer>
+
+<!-- МОДАЛЬНЕ ВІКНО З ІНСТРУКЦІЯМИ -->
+<div id="howToPlayModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden modal-enter-from">
+    <div class="bg-white p-8 rounded-xl shadow-2xl max-w-lg w-full m-4 relative transition-all duration-300 modal-content-enter-from" id="modalContent">
+        <!-- Кнопка закриття (піктограма "x") -->
+        <button id="closeModalButton" class="absolute top-3 right-3 text-gray-500 hover:text-gray-900 text-3xl font-bold p-1 leading-none rounded-full transition duration-150" aria-label="Закрити інструкцію">
+            &times;
+        </button>
+        <h2 class="text-3xl font-extrabold text-blue-600 mb-4 border-b pb-2">Правила гри</h2>
+        <div id="howToPlayText" class="text-gray-700 space-y-3 leading-relaxed">
+            <!-- Текст інструкції буде вставлено тут JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Глобальні змінні
+    let isRolling = false;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let timerDuration = 120; // 2 хвилини за замовчуванням
+    let diceCount = 6; // 6 кубиків за замовчуванням
+
+    // Звукові ефекти (Tone.js)
+    let hornSynth; // Мисливський ріг
+    let drumSynth; // Тулумбас
+
+    // Визначення граней кубиків
+    const diceData = [
+        {
+            name: "Персонажі",
+            faces: [
+                // Зображення для українського козака
+                { imageUrl: "https://slovopys.kubg.edu.ua/wp-content/uploads/2021/10/Kozaky.jpg", label: "Український козак" },
+                // Зображення для польського шляхтича
+                { imageUrl: "https://tyzhden.ua/wp-content/uploads/2009/06/17479.jpg", label: "Польський шляхтич" },
+                // Зображення для французького мушкетера
+                { imageUrl: "https://w7.pngwing.com/pngs/676/196/png-transparent-the-three-musketeers-musketeers-of-the-guard-3-musketeers-weapon-rapier-musketeers-thumbnail.png", label: "Французький мушкетер" },
+                // Зображення для пірата Карибського моря (Генрі Морган)
+                { imageUrl: "https://i.pinimg.com/236x/fd/d7/e6/fdd7e602be4f5349ca8959d558e27d81.jpg", label: "Пірат Карибського моря" },
+                // Зображення для татарина
+                { imageUrl: "https://islam.in.ua/sites/default/files/field/image/krymskyy_voyn.jpg", label: "Татарин" },
+                // Зображення для московита (Стрілець)
+                { imageUrl: "https://i.pinimg.com/736x/76/f8/34/76f8345c40c7aa9af7a6f61243419fe4.jpg", label: "Московит" },
+            ]
+        },
+        {
+            name: "Будівлі",
+            faces: [
+                // ГРАНІ ДЛЯ КУБИКА "БУДІВЛІ"
+                { imageUrl: "https://risu.ua/uploads/media_news/2021/05/60acc5df01efc213386479.jpg", label: "Мечеть" },
+                { imageUrl: "https://credo.pro/wp-content/uploads/2016/11/9-%D0%9B%D1%8E%D0%B1%D0%B0%D1%80%D1%82.jpg", label: "Середньовічний замок" },
+                { imageUrl: "https://cdn4.suspilne.media/images/resize/400x1.78/09e6cb3256d0c69a.jpg", label: "Хотинська фортеця" },
+                { imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Lviv_-_Cathedral_of_Saint_George_02.jpg", label: "Католицький собор" },
+                { imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Cathedral_Of_St_Sophia_%28234807753%29.jpeg", label: "Православна церква" },
+                { imageUrl: "https://i.pinimg.com/originals/ae/e9/0f/aee90ffd227129900a4d3db6e7c3adc3.gif", label: "Індіанський вігвам" },
+            ]
+        },
+        {
+            name: "Зброя",
+            faces: [
+                // ГРАНІ ДЛЯ КУБИКА "ЗБРОЯ"
+                { imageUrl: "https://choim.org/wp-content/uploads/2018/04/%D0%BF%D1%96%D1%80%D0%BD%D0%B0%D1%87.jpg", label: "Пернач" },
+                { imageUrl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%D0%A8%D0%B0%D0%B1%D0%BB%D1%8F_%D0%86%D0%B2%D0%B0%D0%BD%D0%B0_%D0%9C%D0%B0%D0%B7%D0%B5%D0%BF%D0%B8_%28%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%29_%28cropped%29.jpg/500px-%D0%A8%D0%B0%D0%B1%D0%BB%D1%8F_%D0%86%D0%B2%D0%B0%D0%BD%D0%B0_%D0%9C%D0%B0%D0%B7%D0%B5%D0%BF%D0%B8_%28%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%29_%28cropped%29.jpg?utm_source=uk.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", label: "Шабля" },
+                // ОНОВЛЕНЕ ЗОБРАЖЕННЯ МУШКЕТА
+                { imageUrl: "https://thumbs.dreamstime.com/b/musket-%D1%81%D1%82%D0%B0%D1%80%D1%8B%D0%B9-22671208.jpg", label: "Мушкет" },
+                { imageUrl: "https://images.prom.ua/4274291304_w1280_h640_4274291304.jpg", label: "Лук із стрілами в сагайдаку" },
+                { imageUrl: "https://st3.depositphotos.com/3065519/19461/i/450/depositphotos_194611714-stock-photo-ramadan-cannons-shot-moment-3d.jpg", label: "Середньовічна гармата" },
+                { imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRFRJYSviv_dhydL8p85zmklF2WeyC09HCwzicUCaUxsax5EfFSmuQuaoD&s=10", label: "Булава" },
+            ]
+        },
+        {
+            name: "Кораблі",
+            faces: [
+                // ГРАНІ ДЛЯ КУБИКА "КОРАБЛІ"
+                { imageUrl: "https://modelist.com.ua/files/resized/products/1355669130_big.600x800.jpg", label: "Бригантина" },
+                { imageUrl: "https://f.zaporizhzhia.city/article/492/jlq4f.jpg", label: "Галера" },
+                { imageUrl: "https://hdpic.club/uploads/posts/2022-01/1641111547_1-hdpic-club-p-fregat-korabl-17-veka-3.jpg", label: "Фрегат" },
+                { imageUrl: "https://www.ridivira.com/images/dereva/1434320091_korabli.jpg", label: "Козацька чайка" },
+                { imageUrl: "https://optimize-il.com/wp-content/uploads/2024/12/sho-take-karavela.jpg", label: "Каравела" },
+                { imageUrl: "https://artkavun.kherson.ua/files/Image/OTHER/Drakonya%20ysadba/2009-12-03_160132.jpg", label: "Дракар вікінгів" },
+            ]
+        },
+        {
+            name: "Захист",
+            faces: [
+                // ГРАНІ ДЛЯ КУБИКА "ЗАХИСТ"
+                { imageUrl: "https://st4.depositphotos.com/1472772/31373/i/450/depositphotos_313734052-stock-photo-steel-medieval-shield-metallic-shield.jpg", label: "Щит" },
+                { imageUrl: "https://png.pngtree.com/png-clipart/20250213/original/pngtree-helmet-armor-knight-png-image_20428171.png", label: "Шолом" },
+                { imageUrl: "https://5.imimg.com/data5/AS/PU/JA/ANDROID-21454053/product-jpeg-500x500.jpg", label: "Кольчуга" },
+                { imageUrl: "https://images.cults3d.com/1fGrWG5HR0j0ORht3kS64L7VxB4=/516x516/filters:no_upscale()/https://fbi.cults3d.com/uploaders/44457641/illustration-file/8e10e1fb-beaa-49fd-8336-42c485c16836/23.png", label: "Панцир" },
+                { imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/%D0%A2%D0%B0%D0%B1%D1%96%D1%80_%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85_%D0%BA%D0%BE%D0%B7%D0%B0%D0%BA%D1%96%D0%B2.jpg/250px-%D0%A2%D0%B0%D0%B1%D1%96%D1%80_%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85_%D0%BA%D0%BE%D0%B7%D0%B0%D0%BA%D1%96%D0%B2.jpg", label: "Табір з возів" },
+                { imageUrl: "https://prostir.media/wp-content/uploads/2024/12/img3-7-1024x573.jpg", label: "Запорізька Січ" },
+            ]
+        },
+        {
+            name: "Різне",
+            faces: [
+                { imageUrl: "https://png.pngtree.com/png-clipart/20230913/original/pngtree-bonfire-clipart-cartoon-wooden-campfire-symbol-isolated-on-white-background-vector-png-image_11073344.png", label: "Вогнище" },
+                // Куля Власти
+                { imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/3c/Sovereign%27s_Orb.jpg", label: "Держава (символ влади)" }, 
+                { imageUrl: "https://st4.depositphotos.com/1000911/30420/i/450/depositphotos_304203712-stock-photo-bay-young-horse-in-desert.jpg", label: "Кінь" },
+                { imageUrl: "https://epicentrk.ua/upload/iblock/63a/lyulki_dlya-palinnya.jpg", label: "Люлька для куріння" },
+                { imageUrl: "https://p.turbosquid.com/ts-thumb/dX/wszt8q/yF/coveredwagonwithhorses3dsmodel001/jpg/1644268051/600x600/fit_q87/d5d181d678395f4b604f07f5470471ff34e14f51/coveredwagonwithhorses3dsmodel001.jpg", label: "Повозка" },
+                { imageUrl: "https://unc.ua/i2/16207/thumbs/big_starinnaya-karta-mira-merkatora-i-hondiusa-na-bumage-verzhe-1630-mercator-hondius_2015022.jpg", label: "Карта світу" },
+            ]
+        },
+    ];
+
+    // --- DOM Елементи ---
+    const diceField = document.getElementById('diceField');
+    const rollButton = document.getElementById('rollButton');
+    const stopButton = document.getElementById('stopButton');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const diceCountSelect = document.getElementById('diceCount');
+    const timerDurationSelect = document.getElementById('timerDuration');
+    
+    // НОВІ ЕЛЕМЕНТИ МОДАЛЬНОГО ВІКНА
+    const howToPlayButton = document.getElementById('howToPlayButton');
+    const howToPlayModal = document.getElementById('howToPlayModal');
+    const closeModalButton = document.getElementById('closeModalButton');
+    const howToPlayText = document.getElementById('howToPlayText');
+    const modalContent = document.getElementById('modalContent');
+
+
+    // --- Функції керування звуком (Tone.js) ---
+
+    function initializeAudio() {
+        try {
+            // Мисливський ріг (Brass/Synth)
+            hornSynth = new Tone.Synth({
+                oscillator: { type: "square" },
+                envelope: {
+                    attack: 0.05,
+                    decay: 0.2,
+                    sustain: 0.0,
+                    release: 0.5,
+                }
+            }).toDestination();
+
+            // Тулумбас (Membrane Synth/Drum)
+            drumSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.05,
+                octaves: 10,
+                envelope: {
+                    attack: 0.001,
+                    decay: 0.4,
+                    sustain: 0.01,
+                    release: 1.4,
+                },
+            }).toDestination();
+
+            console.log("Audio context initialized.");
+        } catch (error) {
+            console.error("Tone.js initialization error:", error);
+        }
+    }
+
+    function playHorn() {
+        if (hornSynth && Tone.context.state !== 'running') {
+             Tone.start();
+        }
+        if (hornSynth) {
+            hornSynth.triggerAttackRelease("C4", "8n");
+            setTimeout(() => hornSynth.triggerAttackRelease("G4", "8n"), 200);
+            setTimeout(() => hornSynth.triggerAttackRelease("C5", "4n"), 400);
+        }
+    }
+
+    function playTulumbas() {
+        if (drumSynth && Tone.context.state !== 'running') {
+             Tone.start();
+        }
+        if (drumSynth) {
+             drumSynth.triggerAttackRelease("C1", "4n");
+             setTimeout(() => drumSynth.triggerAttackRelease("C1", "8n"), 300);
+        }
+    }
+
+    // --- Хелпер для створення елемента грані (div для іконки або img для зображення) ---
+    function createFaceElement(face) {
+        let element = null;
+        if (face.icon) {
+            element = document.createElement('div');
+            element.className = 'dice-face';
+            element.textContent = face.icon;
+        } else if (face.imageUrl) {
+            element = document.createElement('img');
+            element.className = 'dice-face';
+            element.src = face.imageUrl;
+            element.alt = face.label;
+            
+            // Обробник помилки завантаження зображення
+            element.onerror = function() {
+                this.onerror = null; // Запобігаємо нескінченним циклам
+                const fallbackDiv = document.createElement('div');
+                fallbackDiv.className = 'dice-face';
+                fallbackDiv.textContent = '🖼️'; // Fallback icon
+                
+                // Використовуємо replaceWith для безпечної заміни в DOM.
+                this.replaceWith(fallbackDiv); 
+            };
+        }
+        return element;
+    }
+    
+    // --- ФУНКЦІЯ: Перемішування порядку кубиків у контейнері ---
+    function shuffleDiceOrder(container) {
+        const children = container.children;
+        for (let i = children.length; i >= 0; i--) {
+            container.appendChild(children[Math.random() * i | 0]);
+        }
+    }
+    // --- Функції керування кубиками ---
+
+    function renderDice() {
+        diceField.innerHTML = '';
+        const diceToRender = diceData.slice(0, diceCount);
+        
+        diceToRender.forEach((die, index) => {
+            const dieElement = document.createElement('div');
+            dieElement.id = `dice-${index}`;
+            // Присвоюємо різний пастельний колір
+            dieElement.className = `dice color-${(index % 6) + 1} p-2 flex flex-col justify-between items-center text-center`;
+            
+            // Початкова грань (перша)
+            const initialFace = die.faces[0];
+            let faceContentElement = createFaceElement(initialFace);
+
+            // Тепер мітка містить лише назву грані
+            dieElement.innerHTML = `
+                <div class="dice-label">${initialFace.label}</div>
+            `;
+            
+            if (faceContentElement) {
+                 // Вставляємо елемент обличчя перед міткою
+                 const labelElement = dieElement.querySelector('.dice-label');
+                 dieElement.insertBefore(faceContentElement, labelElement);
+            }
+
+            diceField.appendChild(dieElement);
+        });
+    }
+
+    function getRandomFace(index) {
+        const die = diceData[index];
+        const randomIndex = Math.floor(Math.random() * die.faces.length);
+        return die.faces[randomIndex];
+    }
+
+    function updateDiceFace(diceElement, dieIndex, face) {
+        const newFaceElement = createFaceElement(face);
+        const currentFaceElement = diceElement.querySelector('.dice-face');
+
+        if (currentFaceElement && newFaceElement) {
+            // Використовуємо replaceWith для безпечної заміни елемента грані.
+            currentFaceElement.replaceWith(newFaceElement);
+        } else if (newFaceElement) {
+             // Запасний варіант: якщо поточної грані немає, вставляємо нову перед міткою
+             const labelElement = diceElement.querySelector('.dice-label');
+             diceElement.insertBefore(newFaceElement, labelElement);
+        }
+
+        // Мітка містить лише назву грані
+        diceElement.querySelector('.dice-label').textContent = face.label;
+    }
+
+    function animateRoll(dieElement, dieIndex) {
+        let startTime = Date.now();
+        const duration = 2000; // 2 секунди
+        
+        // Починаємо тряску
+        dieElement.classList.add('rolling');
+
+        const step = () => {
+            if (Date.now() - startTime < duration) {
+                // Випадково змінюємо грань під час анімації
+                const randomFace = getRandomFace(dieIndex);
+                updateDiceFace(dieElement, dieIndex, randomFace);
+                requestAnimationFrame(step);
+            } else {
+                // Зупинка: вибираємо остаточну грань
+                dieElement.classList.remove('rolling');
+                const finalFace = getRandomFace(dieIndex);
+                updateDiceFace(dieElement, dieIndex, finalFace);
+            }
+        };
+        requestAnimationFrame(step);
+    }
+
+    function startRoll() {
+        if (isRolling) return;
+
+        // Починаємо аудіо контекст, якщо він ще не запущений
+        if (Tone.context.state !== 'running') {
+            Tone.start().then(initializeAudio);
+        } else if (!hornSynth) {
+            initializeAudio(); // Ініціалізуємо синтезатори, якщо Tone.start() вже був викликаний
+        }
+
+        isRolling = true;
+        rollButton.disabled = true;
+        rollButton.textContent = 'Кидаємо...';
+
+        const diceElements = Array.from(diceField.children);
+        
+        // --- Інтервал для перемішування кубиків ---
+        // Перемішуємо кубики на візуальній сітці кожні 150 мс
+        let shuffleInterval = setInterval(() => {
+            shuffleDiceOrder(diceField);
+        }, 150); 
+        
+        // Запускаємо анімацію граней для кожного кубика
+        diceElements.forEach((dieElement, index) => {
+            animateRoll(dieElement, index);
+        });
+
+        // Запускаємо або перезапускаємо таймер
+        startTimer();
+        
+        // Включаємо кнопку СТОП, оскільки таймер розпочато
+        stopButton.disabled = false;
+
+
+        // Завершення кидка через 2 секунди
+        setTimeout(() => {
+            clearInterval(shuffleInterval); // Зупиняємо перемішування
+            isRolling = false;
+            rollButton.disabled = false;
+            rollButton.textContent = 'Початок історії';
+        }, 2000);
+    }
+
+    // --- Функції керування таймером ---
+
+    function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay(time) {
+        timerDisplay.textContent = formatTime(time);
+        
+        if (time === 10) {
+            playTulumbas(); // Звук тулумбаса за 10 секунд
+            timerDisplay.classList.add('text-red-600', 'animate-pulse');
+        } else if (time > 10) {
+             timerDisplay.classList.remove('text-red-600', 'animate-pulse');
+        } else if (time === 0) {
+            timerDisplay.classList.remove('text-red-600', 'animate-pulse');
+            timerDisplay.classList.add('text-gray-800');
+        }
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        // Вимикаємо кнопку СТОП
+        if (stopButton) {
+            stopButton.disabled = true;
+        }
+    }
+    
+    // Функція для ручної зупинки
+    function stopTimerManual() {
+        if (timerInterval) {
+            stopTimer();
+            rollButton.textContent = 'Продовжити історію'; // Змінюємо текст на "Продовжити"
+            rollButton.disabled = false; // Дозволяємо знову почати кидок/таймер
+            
+            // Скидаємо візуальні ефекти таймера
+            timerDisplay.classList.remove('text-red-600', 'animate-pulse');
+            timerDisplay.classList.add('text-gray-800');
+        }
+    }
+
+
+    function startTimer() {
+        stopTimer();
+        // Встановлюємо початковий час на основі вибраної тривалості
+        // Якщо кнопка була "Продовжити історію", використовуємо timeLeft, інакше - timerDuration
+        if (rollButton.textContent !== 'Продовжити історію') {
+            timeLeft = timerDuration;
+        }
+
+        updateTimerDisplay(timeLeft);
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay(timeLeft);
+
+            if (timeLeft <= 0) {
+                stopTimer();
+                playHorn(); // Звук мисливського рога
+                rollButton.textContent = 'Початок історії'; // Скидаємо текст кнопки після завершення
+            }
+        }, 1000);
+    }
+    
+    // --- Функції керування модальним вікном ---
+
+    const instructionsHTML = `
+        <p><strong>Мета гри:</strong> Створити захоплюючу середньовічну історію, використовуючи випадкові елементи з кубиків.</p>
+        <p><strong>Правила:</strong> Натисніть кнопку "Початок історії", щоб кинути обрану кількість кубиків. Кожен кубик покаже випадковий елемент зі своєї тематики.</p>
+        <p><strong>Створення історії:</strong> Використайте всі випавші елементи, щоб розповісти цікаву історію про пригоди в середньовічному світі! Кожен учасник говорить одне речення, але воно має бути місточком між попереднім і наступним зображенням.</p>
+        <p><strong>Переможець:</strong> Перемагає команда, чия історія буде найбільш цікавою. Бажаємо успіху! </p>
+    `;
+
+    function openModal() {
+        howToPlayText.innerHTML = instructionsHTML;
+        howToPlayModal.classList.remove('hidden');
+        
+        // Анімація входу
+        setTimeout(() => {
+            howToPlayModal.classList.remove('modal-enter-from');
+            modalContent.classList.remove('modal-content-enter-from');
+        }, 10);
+    }
+
+    function closeModal() {
+        // Анімація виходу
+        howToPlayModal.classList.add('modal-enter-from');
+        modalContent.classList.add('modal-content-enter-from');
+        
+        // Ховаємо модальне вікно після завершення анімації
+        setTimeout(() => {
+            howToPlayModal.classList.add('hidden');
+        }, 300); 
+    }
+
+    // --- Ініціалізація та обробники подій ---
+
+    // Обробник вибору кількості кубиків
+    diceCountSelect.addEventListener('change', (e) => {
+        diceCount = parseInt(e.target.value, 10);
+        renderDice();
+    });
+
+    // Обробник вибору тривалості таймера
+    timerDurationSelect.addEventListener('change', (e) => {
+        timerDuration = parseInt(e.target.value, 10);
+        stopTimer(); // Зупиняємо попередній таймер
+        timeLeft = timerDuration;
+        updateTimerDisplay(timeLeft); // Оновлюємо дисплей з новим часом
+        rollButton.textContent = 'Початок історії'; // Скидаємо текст кнопки
+        rollButton.disabled = false;
+    });
+
+    rollButton.addEventListener('click', startRoll);
+    stopButton.addEventListener('click', stopTimerManual);
+    
+    // Обробники для модального вікна
+    howToPlayButton.addEventListener('click', openModal);
+    closeModalButton.addEventListener('click', closeModal);
+
+    // Дозволяємо закривати модальне вікно натисканням на фон
+    howToPlayModal.addEventListener('click', (e) => {
+        if (e.target === howToPlayModal) {
+            closeModal();
+        }
+    });
+
+    // Початкова ініціалізація
+    window.onload = function() {
+        // Ініціалізуємо кількість кубиків на основі вибраного значення (6 за замовчуванням)
+        diceCount = parseInt(diceCountSelect.value, 10);
+        renderDice();
+        
+        // Ініціалізуємо таймер на основі вибраного значення (2 хв за замовчуванням)
+        timerDuration = parseInt(timerDurationSelect.value, 10);
+        timeLeft = timerDuration;
+        updateTimerDisplay(timeLeft);
+        
+        // Ініціалізуємо аудіо контекст, але не запускаємо його
+        initializeAudio();
+    }
+</script>
+
+</body>
+</html>
