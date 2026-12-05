@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор: Бюджет участі 2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-start: #F3ECE5;
+            --bg-end: #EADBC8;
+            --card-bg: #FBF6F0;
+            --input-bg: #FFFDFA;
+            --border-color: #DCC8B0;
+            --accent: #A0522D;
+            --accent-hover: #7F3F20;
+            --sand: #C69C6D;
+            --text-main: #3B2420;
+            --text-muted: #6B4F45;
+            --success: #4F7A33;
+            --error: #A03020;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Закріплена шапка */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(59, 36, 32, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(220, 200, 176, 0.25);
+            padding: 12px 20px;
+        }
+
+        .top-nav-inner {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 8px 18px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(243, 236, 229, 0.55);
+            color: #FBF6F0;
+            background: transparent;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(251, 246, 240, 0.14);
+            border-color: #FBF6F0;
+            transform: translateY(-1px);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Контейнер центральної колонки */
+        .main-wrapper {
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            flex: 1;
+        }
+
+        /* Картки */
+        .theme-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 14px 34px -8px rgba(59, 36, 32, 0.12), 0 4px 12px -2px rgba(59, 36, 32, 0.06);
+            border: 1px solid rgba(220, 200, 176, 0.65);
+        }
+
+        @media (min-width: 601px) {
+            .theme-card {
+                padding: 32px;
+            }
+        }
+
+        .sub-card {
+            background-color: var(--input-bg);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 6px 18px -4px rgba(59, 36, 32, 0.07);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Логотип */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1.25rem;
+        }
+
+        .house-logo {
+            width: 44px;
+            height: 44px;
+            fill: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Поля вводу */
+        .theme-input {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 18px;
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+
+        .theme-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .theme-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(160, 82, 45, 0.18);
+        }
+
+        /* Кнопки */
+        .theme-btn {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(180deg, #B25E36 0%, var(--accent) 100%);
+            color: #FFFDFA;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px -4px rgba(160, 82, 45, 0.42);
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            background: linear-gradient(180deg, #984D29 0%, var(--accent-hover) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px -4px rgba(127, 63, 32, 0.48);
+        }
+
+        .theme-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 12px -2px rgba(127, 63, 32, 0.4);
+        }
+
+        .theme-btn-secondary {
+            background: linear-gradient(180deg, #4E312B 0%, var(--text-main) 100%);
+            box-shadow: 0 8px 20px -4px rgba(59, 36, 32, 0.35);
+        }
+
+        .theme-btn-secondary:hover {
+            background: linear-gradient(180deg, #3B2420 0%, #2A1916 100%);
+            box-shadow: 0 10px 24px -4px rgba(59, 36, 32, 0.45);
+        }
+
+        /* Видимий фокус для клавіатури */
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Картки проєктів */
+        .project-card {
+            background-color: var(--input-bg);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 6px 16px -4px rgba(59, 36, 32, 0.06);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            min-height: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--sand);
+            box-shadow: 0 10px 22px -6px rgba(59, 36, 32, 0.12);
+        }
+
+        .card-active {
+            border-color: var(--accent) !important;
+            background-color: #F6E9DC !important;
+            box-shadow: 0 10px 24px -4px rgba(160, 82, 45, 0.2) !important;
+        }
+
+        .cost-badge {
+            background-color: #EFE2D3;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .card-active .cost-badge {
+            background-color: var(--accent);
+            color: #FFFDFA;
+            border-color: var(--accent);
+        }
+
+        /* Прогрес-бари */
+        .progress-track {
+            width: 100%;
+            background-color: #E7D8C7;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-transition {
+            transition: width 0.2s ease-in-out, background-color 0.2s ease-in-out;
+        }
+
+        /* Сітки та адаптивність */
+        .projects-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .notes-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .projects-layout,
+            .notes-layout,
+            .stats-row,
+            .report-grid-fix {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Звіт: кольорові стани */
+        .report-pro-box {
+            background-color: rgba(79, 122, 51, 0.12);
+            border: 1.5px solid rgba(79, 122, 51, 0.4);
+            color: var(--text-main);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .report-contra-box {
+            background-color: rgba(198, 156, 109, 0.2);
+            border: 1.5px solid var(--sand);
+            color: var(--text-main);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .project-chip {
+            background-color: #EFE2D3;
+            color: var(--accent-hover);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Підвал */
+        .site-footer {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 16px 28px;
+        }
+
+        .footer-divider {
+            border: 0;
+            border-top: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin: 0;
+        }
+
+        /* Повага до prefers-reduced-motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav" aria-label="Навігація">
+    <div class="top-nav-inner">
+        <a href="../index.html" class="back-btn">← На головну</a>
+    </div>
+</nav>
+
+<div id="app" class="main-wrapper">
+    <!-- Екран реєстрації -->
+    <div id="registration-screen" class="theme-card text-center">
+        <div class="logo-container">
+            <svg class="house-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zM13 10h-2V8h2v2zm4 0h-2V8h2v2zm-8 0H7V8h2v2z"/>
+                <path d="M0 22h24v2H0z"/>
+            </svg>
+            <h1 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">Мерія Громади</h1>
+        </div>
+        
+        <h2 class="text-lg sm:text-xl font-bold mb-4" style="color: var(--accent);">Е-Демократія: Симулятор</h2>
+        
+        <div class="flex flex-wrap justify-center gap-2 mb-7">
+            <span class="px-3.5 py-1.5 rounded-full text-sm font-medium" style="background-color: #EFE2D3; color: var(--text-main); border: 1px solid var(--border-color);">Розподіліть кошти громади.</span>
+            <span class="px-3.5 py-1.5 rounded-full text-sm font-medium" style="background-color: #EFE2D3; color: var(--text-main); border: 1px solid var(--border-color);">У вас є 3 спроби на добу.</span>
+        </div>
+        
+        <div class="space-y-4 max-w-md mx-auto">
+            <input type="text" id="user-fullname" placeholder="Прізвище та Ім'я" class="theme-input">
+            <input type="text" id="user-school" placeholder="Назва закладу освіти" class="theme-input">
+            <input type="text" id="user-class" placeholder="Клас" class="theme-input">
+            <button onclick="startSimulation()" class="theme-btn">
+                Авторизуватися
+            </button>
+            <p id="limit-warning" class="text-sm font-semibold hidden" style="color: var(--error);">Ви вичерпали ліміт спроб на сьогодні!</p>
+        </div>
+    </div>
+
+    <!-- Основний екран симуляції -->
+    <div id="main-screen" class="hidden space-y-6">
+        <header class="theme-card space-y-5">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-7 h-7" style="fill: var(--accent);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zM13 10h-2V8h2v2zm4 0h-2V8h2v2zm-8 0H7V8h2v2z"/>
+                    </svg>
+                    <div class="flex items-center gap-2 font-bold uppercase text-xs tracking-widest" style="color: var(--accent);">
+                        <span class="inline-block h-2 w-2 rounded-full" style="background-color: var(--accent);"></span>
+                        Панель мера
+                    </div>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black" style="color: var(--text-main);" id="display-name"></h2>
+                <p class="text-sm font-medium" style="color: var(--text-muted);" id="display-school-info"></p>
+            </div>
+            
+            <div class="stats-row">
+                <div class="sub-card">
+                    <div class="flex justify-between items-end mb-2">
+                        <div>
+                            <p class="text-xs uppercase font-bold" style="color: var(--text-muted);">Залишок бюджету</p>
+                            <p id="balance" class="text-xl font-extrabold" style="color: var(--success);">850,000</p>
+                        </div>
+                        <p id="budget-percent" class="text-xs font-bold mb-1" style="color: var(--text-muted);">100%</p>
+                    </div>
+                    <div class="progress-track h-2.5">
+                        <div id="budget-bar" class="h-full progress-transition" style="width: 100%; background-color: var(--success);"></div>
+                    </div>
+                </div>
+                
+                <div class="sub-card flex flex-col justify-center">
+                    <p class="text-xs uppercase font-bold mb-1" style="color: var(--text-muted);">Резервний фонд</p>
+                    <p class="text-xl font-extrabold tracking-tight" style="color: var(--text-muted);">₴ 150,000</p>
+                </div>
+            </div>
+            
+            <div class="sub-card">
+                <div class="flex justify-between mb-2 items-baseline">
+                    <p class="text-xs uppercase font-bold tracking-wider" style="color: var(--text-muted);">Рейтинг довіри</p>
+                    <p id="rating" class="text-xl font-black" style="color: var(--accent);">0%</p>
+                </div>
+                <div class="progress-track h-3">
+                    <div id="rating-bar" class="h-full progress-transition" style="width: 0%; background-color: var(--accent);"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="projects-layout" id="projects-grid"></div>
+
+        <div class="theme-card">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="p-2.5 rounded-xl text-white" style="background-color: var(--accent);">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold" style="color: var(--text-main);">Аналітична записка</h3>
+            </div>
+            
+            <div class="notes-layout">
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="explanation-pro" class="text-sm font-bold" style="color: var(--text-main);">Обґрунтування вибору:</label>
+                        <span id="char-count-pro" class="text-xs text-slate-400 font-bold">0 / 20</span>
+                    </div>
+                    <textarea id="explanation-pro" oninput="updateCharCount('pro')" rows="4" placeholder="Чому ці проєкти покращать життя громади?" class="theme-input resize-none"></textarea>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="explanation-contra" class="text-sm font-bold" style="color: var(--text-main);">Причини відмови:</label>
+                        <span id="char-count-contra" class="text-xs text-slate-400 font-bold">0 / 20</span>
+                    </div>
+                    <textarea id="explanation-contra" oninput="updateCharCount('contra')" rows="4" placeholder="Чому інші запити зараз не в пріоритеті?" class="theme-input resize-none"></textarea>
+                </div>
+            </div>
+
+            <button id="submit-btn" onclick="finishSimulation()" class="theme-btn mt-6">
+                Подати на затвердження громаді
+            </button>
+        </div>
+    </div>
+
+    <!-- Фінальний екран звіту -->
+    <div id="report-screen" class="hidden theme-card">
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-3">
+                <svg class="w-14 h-14" style="fill: var(--accent); opacity: 0.28;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zM13 10h-2V8h2v2zm4 0h-2V8h2v2zm-8 0H7V8h2v2z"/>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-black mb-1" style="color: var(--text-main);">Підсумки сесії</h2>
+            <p id="report-author" class="font-bold text-base" style="color: var(--accent);"></p>
+            <p id="report-school-info" class="text-sm font-medium mt-1" style="color: var(--text-muted);"></p>
+        </div>
+        
+        <div id="report-content" class="space-y-5 mb-8"></div>
+        
+        <div>
+            <button onclick="location.reload()" class="theme-btn theme-btn-secondary">
+                Спробувати ще раз
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <hr class="footer-divider">
+    <p class="footer-text">Автор: Володимир Неумитий+Claude/Gemini</p>
+</footer>
+
+<script>
+    const TOTAL_BUDGET = 1000000;
+    const RESERVE_AMOUNT = 150000;
+    const USABLE_BUDGET = 850000;
+    const MAX_ATTEMPTS = 3;
+
+    let currentBalance = USABLE_BUDGET;
+    let selectedProjects = [];
+
+    const projects = [
+        { id: 1, title: "Інклюзивний парк", cost: 250000, impact: 20, desc: "Безбар'єрність — основа гідності." },
+        { id: 2, title: "Притулок для тварин", cost: 180000, impact: 12, desc: "Гуманне поводження та безпека вулиць." },
+        { id: 3, title: "Фестиваль муралів", cost: 90000, impact: 8, desc: "Туристична привабливість та креатив." },
+        { id: 4, title: "Центр працевлаштування", cost: 300000, impact: 25, desc: "Економічне зростання через нові кадри." },
+        { id: 5, title: "Безпечні переходи", cost: 120000, impact: 15, desc: "Збереження життів — головний пріоритет." },
+        { id: 6, title: "Скейт-парк", cost: 150000, impact: 14, desc: "Здоров'я та дозвілля підлітків." },
+        { id: 7, title: "Еко-лабораторія", cost: 110000, impact: 10, desc: "Науковий підхід до екології міста." },
+        { id: 8, title: "Wi-Fi у скверах", cost: 60000, impact: 5, desc: "Цифрова доступність для кожного." },
+        { id: 9, title: "Сортування сміття", cost: 200000, impact: 18, desc: "Сталий розвиток та чисте довкілля." },
+        { id: 10, title: "IT-хаб для літніх", cost: 130000, impact: 11, desc: "Подолання цифрового розриву між поколіннями." }
+    ];
+
+    function checkAttempts(name) {
+        const today = new Date().toISOString().split('T')[0];
+        const data = JSON.parse(localStorage.getItem('budget_sim_attempts') || '{}');
+        if (!data[name] || data[name].date !== today) {
+            data[name] = { date: today, count: 0 };
+            localStorage.setItem('budget_sim_attempts', JSON.stringify(data));
+        }
+        return data[name].count;
+    }
+
+    function incrementAttempt(name) {
+        const today = new Date().toISOString().split('T')[0];
+        const data = JSON.parse(localStorage.getItem('budget_sim_attempts') || '{}');
+        if (!data[name]) data[name] = { date: today, count: 0 };
+        else if (data[name].date !== today) { data[name].date = today; data[name].count = 0; }
+        data[name].count += 1;
+        localStorage.setItem('budget_sim_attempts', JSON.stringify(data));
+    }
+
+    function updateCharCount(type) {
+        const val = document.getElementById(`explanation-${type}`).value.length;
+        const indicator = document.getElementById(`char-count-${type}`);
+        indicator.innerText = `${val} / 20`;
+        if (val >= 20) indicator.classList.replace('text-slate-400', 'text-green-500');
+        else indicator.classList.replace('text-green-500', 'text-slate-400');
+    }
+
+    function startSimulation() {
+        const fullname = document.getElementById('user-fullname').value.trim();
+        const school = document.getElementById('user-school').value.trim();
+        const userClass = document.getElementById('user-class').value.trim();
+        const warning = document.getElementById('limit-warning');
+        if (!fullname || fullname.split(' ').length < 2) {
+            alert("Будь ласка, вкажіть Прізвище та Ім'я!");
+            return;
+        }
+        if (!school || !userClass) {
+            alert("Будь ласка, вкажіть Назву закладу освіти та Клас!");
+            return;
+        }
+        if (checkAttempts(fullname) >= MAX_ATTEMPTS) {
+            warning.classList.remove('hidden');
+            return;
+        }
+        document.getElementById('display-name').innerText = fullname;
+        document.getElementById('display-school-info').innerText = `${school}, ${userClass}`;
+        document.getElementById('registration-screen').classList.add('hidden');
+        document.getElementById('main-screen').classList.remove('hidden');
+        renderProjects();
+        updateUI();
+    }
+
+    function renderProjects() {
+        const grid = document.getElementById('projects-grid');
+        grid.innerHTML = projects.map(p => `
+            <div id="card-${p.id}" class="project-card" onclick="toggleProject(${p.id})">
+                <div>
+                    <div class="flex justify-between items-start gap-2 mb-2.5">
+                        <h4 class="font-bold leading-snug" style="color: var(--text-main);">${p.title}</h4>
+                        <span class="cost-badge">₴ ${p.cost.toLocaleString()}</span>
+                    </div>
+                    <p class="text-sm mb-4" style="color: var(--text-muted);">${p.desc}</p>
+                </div>
+                <div class="flex items-center gap-1 pt-2 border-t" style="border-color: rgba(220, 200, 176, 0.5);">
+                    ${Array(Math.ceil(p.impact/5)).fill('★').map(() => `<span style="color: var(--accent); font-size: 13px;">★</span>`).join('')}
+                    <span class="text-xs font-medium ml-1.5" style="color: var(--text-muted);">Потенціал</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function toggleProject(id) {
+        const project = projects.find(p => p.id === id);
+        const index = selectedProjects.indexOf(id);
+        const card = document.getElementById(`card-${id}`);
+        if (index === -1) {
+            if (currentBalance >= project.cost) {
+                selectedProjects.push(id);
+                currentBalance -= project.cost;
+                card.classList.add('card-active');
+            } else {
+                alert("Недостатньо коштів!");
+            }
+        } else {
+            selectedProjects.splice(index, 1);
+            currentBalance += project.cost;
+            card.classList.remove('card-active');
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        const ratingValue = calculateRating();
+        const budgetPercent = Math.round((currentBalance / USABLE_BUDGET) * 100);
+        document.getElementById('balance').innerText = currentBalance.toLocaleString();
+        document.getElementById('budget-percent').innerText = `${budgetPercent}%`;
+        const bBar = document.getElementById('budget-bar');
+        bBar.style.width = `${budgetPercent}%`;
+        bBar.className = `h-full progress-transition ${budgetPercent < 15 ? 'bg-red-500' : budgetPercent < 40 ? 'bg-yellow-500' : 'bg-green-500'}`;
+        document.getElementById('rating').innerText = `${ratingValue}%`;
+        document.getElementById('rating-bar').style.width = `${ratingValue}%`;
+    }
+
+    function calculateRating() {
+        if (selectedProjects.length === 0) return 0;
+        let impact = projects.filter(p => selectedProjects.includes(p.id)).reduce((s, p) => s + p.impact, 0);
+        const spent = (USABLE_BUDGET - currentBalance) / USABLE_BUDGET;
+        return Math.min(Math.round(impact * (0.5 + spent * 0.5) * (0.7 + (selectedProjects.length / projects.length) * 0.3)), 99);
+    }
+
+    function finishSimulation() {
+        const pro = document.getElementById('explanation-pro').value;
+        const contra = document.getElementById('explanation-contra').value;
+        const name = document.getElementById('user-fullname').value.trim();
+        const school = document.getElementById('user-school').value.trim();
+        const userClass = document.getElementById('user-class').value.trim();
+        
+        if (pro.length < 20 || contra.length < 20) {
+            alert("Помилка! Ви повинні написати мінімум 20 символів у кожному полі аналітичної записки.");
+            return;
+        }
+
+        incrementAttempt(name);
+        document.getElementById('main-screen').classList.add('hidden');
+        document.getElementById('report-screen').classList.remove('hidden');
+        document.getElementById('report-author').innerText = name;
+        document.getElementById('report-school-info').innerText = `${school}, ${userClass}`;
+        
+        const rating = calculateRating();
+        const spentAmount = USABLE_BUDGET - currentBalance;
+        const selNames = projects.filter(p => selectedProjects.includes(p.id)).map(p => p.title);
+        
+        document.getElementById('report-content').innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 report-grid-fix">
+                <div class="sub-card">
+                    <p class="text-xs font-extrabold uppercase mb-3" style="color: var(--text-muted);">Вибрані проєкти</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${selNames.map(n => `<span class="project-chip">${n}</span>`).join('') || '—'}
+                    </div>
+                </div>
+                <div class="sub-card grid grid-cols-2 gap-4 items-center">
+                    <div class="text-center border-r pr-2" style="border-color: var(--border-color);">
+                        <p class="text-xs font-extrabold uppercase mb-1" style="color: var(--text-muted);">Довіра</p>
+                        <p class="text-3xl font-black" style="color: var(--text-main);">${rating}%</p>
+                    </div>
+                    <div class="text-center pl-2">
+                        <p class="text-xs font-extrabold uppercase mb-1" style="color: var(--text-muted);">Витрачено</p>
+                        <p class="text-xl font-black" style="color: var(--accent);">₴ ${spentAmount.toLocaleString()}</p>
+                        <p class="text-xs mt-0.5" style="color: var(--text-muted);">із ₴ ${USABLE_BUDGET.toLocaleString()}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="report-pro-box">
+                <p class="text-xs font-extrabold uppercase mb-2" style="color: var(--success);">Обґрунтування</p>
+                <p class="text-base italic">"${pro}"</p>
+            </div>
+            <div class="report-contra-box">
+                <p class="text-xs font-extrabold uppercase mb-2" style="color: var(--accent-hover);">Логіка відмови</p>
+                <p class="text-base italic">"${contra}"</p>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
