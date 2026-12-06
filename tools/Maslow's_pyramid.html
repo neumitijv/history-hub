@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтерактивна Піраміда Маслоу</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #F3ECE5;
+            --bg-end: #EADBC8;
+            --card-bg: #FBF6F0;
+            --input-bg: #FFFDFA;
+            --border-color: #DCC8B0;
+            --accent: #A0522D;
+            --accent-hover: #7F3F20;
+            --sand: #C69C6D;
+            --text-primary: #3B2420;
+            --text-secondary: #6B4F45;
+            --success: #4F7A33;
+            --error: #A03020;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 76px;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Закріплена напівпрозора шапка */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(59, 36, 32, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(220, 200, 176, 0.25);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 6px 16px;
+            color: #FBF6F0;
+            border: 1.5px solid rgba(251, 246, 240, 0.45);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            background: transparent;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(251, 246, 240, 0.12);
+            border-color: #FBF6F0;
+        }
+
+        .back-btn:focus-visible {
+            outline: 3px solid var(--sand);
+            outline-offset: 2px;
+        }
+
+        /* Головна картка-контейнер */
+        .main-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 45px -12px rgba(59, 36, 32, 0.14), 0 4px 16px -4px rgba(59, 36, 32, 0.06);
+            padding: 28px;
+            width: 100%;
+            max-width: 680px;
+            margin: 16px auto 24px;
+            border: 1px solid rgba(220, 200, 176, 0.6);
+        }
+
+        @media (min-width: 640px) {
+            .main-card {
+                padding: 32px;
+            }
+        }
+
+        /* Екран реєстрації */
+        .reg-screen {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 45px -12px rgba(59, 36, 32, 0.14);
+            padding: 28px;
+            width: 100%;
+            max-width: 680px;
+            margin: 16px auto 24px;
+            border: 1px solid rgba(220, 200, 176, 0.6);
+        }
+
+        @media (min-width: 640px) {
+            .reg-screen {
+                padding: 32px;
+            }
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .custom-input,
+        .custom-select {
+            width: 100%;
+            min-height: 48px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 10px 16px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .custom-input::placeholder {
+            color: #9A8277;
+        }
+
+        .custom-input:focus,
+        .custom-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3.5px rgba(160, 82, 45, 0.18);
+        }
+
+        .custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236B4F45' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px;
+            padding-right: 42px;
+        }
+
+        /* Кнопки дій */
+        .btn-primary {
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #FFFDFA;
+            background: linear-gradient(180deg, #AD5B34 0%, var(--accent) 100%);
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 6px 16px rgba(160, 82, 45, 0.28);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(180deg, #964C29 0%, var(--accent-hover) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(127, 63, 32, 0.34);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(127, 63, 32, 0.25);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            background: #EFE4D6;
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(59, 36, 32, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #E5D4C0;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(59, 36, 32, 0.12);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Інфо-чіпи та смужка прогресу */
+        .rule-chip {
+            display: inline-flex;
+            align-items: center;
+            background-color: #F2E6D8;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-pill {
+            background-color: #F4EAE0;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 600;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: #E7D8C7;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sand) 0%, var(--accent) 100%);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        /* Секції піраміди та списку карток */
+        .workspace-box {
+            background-color: #F5ECE2;
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .pyramid-level {
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            min-height: 76px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-width: 2px;
+            border-style: solid;
+        }
+
+        .pyramid-level:last-child {
+            margin-bottom: 0;
+        }
+
+        .pyramid-level:hover {
+            filter: brightness(0.98);
+        }
+
+        /* Відтінки 8 рівнів піраміди у коричнево-пісочно-теракотовій гамі */
+        #transcendence {
+            background-color: #EAD2C3;
+            border-color: #A0522D;
+        }
+        #self-actualization {
+            background-color: #EDD9C9;
+            border-color: #B0633B;
+        }
+        #aesthetic {
+            background-color: #F0DFCF;
+            border-color: #BD764B;
+        }
+        #cognitive {
+            background-color: #F2E4D4;
+            border-color: #C6895B;
+        }
+        #esteem {
+            background-color: #F4E9DA;
+            border-color: #C69C6D;
+        }
+        #belonging {
+            background-color: #F6EDE0;
+            border-color: #B59573;
+        }
+        #safety {
+            background-color: #F7F0E5;
+            border-color: #9E8267;
+        }
+        #physiological {
+            background-color: #F9F4EC;
+            border-color: #856B54;
+        }
+
+        .level-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        /* Картки потреб */
+        .need-card {
+            cursor: pointer;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 2px 6px rgba(59, 36, 32, 0.08);
+            background-color: var(--input-bg) !important;
+            color: var(--text-primary) !important;
+            border: 1.5px solid var(--border-color) !important;
+            border-bottom-width: 3px !important;
+            border-radius: 12px !important;
+            padding: 10px 14px !important;
+            font-weight: 600 !important;
+            font-size: 0.92rem !important;
+            line-height: 1.35;
+        }
+
+        .need-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(59, 36, 32, 0.14);
+            border-color: var(--sand) !important;
+        }
+
+        .need-card.placed {
+            cursor: pointer;
+            margin: 4px 0;
+            width: 100%;
+            background-color: #FFFDFA !important;
+        }
+
+        /* Стан обраної картки (перекриття Tailwind класів підсвітки) */
+        .need-card.ring-4 {
+            box-shadow: 0 0 0 3px var(--accent), 0 6px 14px rgba(160, 82, 45, 0.25) !important;
+            border-color: var(--accent) !important;
+            background-color: #FDF3EB !important;
+        }
+
+        /* Стани перевірки: правильно та помилка */
+        .need-card.correct {
+            background-color: #E7F2DF !important;
+            color: #2E4D1B !important;
+            border-color: var(--success) !important;
+        }
+
+        .need-card.incorrect {
+            background-color: #FBE6E3 !important;
+            color: #7A2014 !important;
+            border-color: var(--error) !important;
+        }
+
+        /* Підказки та зворотний зв'язок */
+        #feedback {
+            border-radius: 14px;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            border-width: 1.5px;
+            border-style: solid;
+        }
+
+        #feedback.bg-gray-100 {
+            background-color: #F3E9DE !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        #feedback.bg-indigo-100 {
+            background-color: #F6E6D9 !important;
+            color: var(--accent-hover) !important;
+            border-color: var(--sand) !important;
+        }
+
+        #feedback.bg-green-100,
+        #feedback.bg-lime-200 {
+            background-color: #E7F2DF !important;
+            color: #2E4D1B !important;
+            border-color: var(--success) !important;
+        }
+
+        #feedback.bg-yellow-100,
+        #feedback.bg-orange-100 {
+            background-color: #F9EEDB !important;
+            color: #6E4715 !important;
+            border-color: var(--sand) !important;
+        }
+
+        #feedback.bg-red-100,
+        #feedback.bg-red-400 {
+            background-color: #FBE6E3 !important;
+            color: #7A2014 !important;
+            border-color: var(--error) !important;
+        }
+
+        /* Анімація таймера та повага до prefers-reduced-motion */
+        .animate-pulse-slow {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Підвал */
+        .app-footer {
+            margin-top: auto;
+            padding: 18px 20px 28px;
+            text-align: center;
+            width: 100%;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-divider {
+            border: 0;
+            height: 1px;
+            background: rgba(107, 79, 69, 0.25);
+            margin-bottom: 14px;
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Адаптивність для екранів до 600px */
+        @media (max-width: 600px) {
+            body {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            .main-card,
+            .reg-screen {
+                padding: 20px 16px;
+                border-radius: 18px;
+            }
+            .pyramid-level {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Закріплена верхня навігаційна панель -->
+    <header class="app-header">
+        <a href="../index.html" class="back-btn">← На головну</a>
+    </header>
+
+    <!-- Сторінка реєстрації -->
+    <section id="registration-screen" class="reg-screen" aria-labelledby="reg-heading">
+        <div class="text-center mb-6">
+            <h1 id="reg-heading" class="text-2xl sm:text-3xl font-extrabold" style="color: #3B2420;">
+                🧠 Піраміда Потреб Маслоу (8 Рівнів)
+            </h1>
+            <p class="mt-2 text-sm sm:text-base" style="color: #6B4F45;">
+                Заповніть дані учасника перед початком інтерактивної вправи
+            </p>
+        </div>
+
+        <form id="registration-form" class="space-y-5" novalidate>
+            <div>
+                <label for="reg-fullname" class="form-label">Прізвище та ім’я</label>
+                <input type="text" id="reg-fullname" name="fullname" class="custom-input" placeholder="Введіть прізвище та ім’я" required>
+            </div>
+
+            <div>
+                <label for="reg-school" class="form-label">Назва закладу освіти</label>
+                <input type="text" id="reg-school" name="school" class="custom-input" placeholder="Введіть назву закладу освіти" required>
+            </div>
+
+            <div>
+                <label for="reg-grade" class="form-label">Клас</label>
+                <select id="reg-grade" name="grade" class="custom-select" required>
+                    <option value="" disabled selected>Оберіть клас</option>
+                    <option value="5 клас">5 клас</option>
+                    <option value="6 клас">6 клас</option>
+                    <option value="7 клас">7 клас</option>
+                    <option value="8 клас">8 клас</option>
+                    <option value="9 клас">9 клас</option>
+                    <option value="10 клас">10 клас</option>
+                    <option value="11 клас">11 клас</option>
+                    <option value="Інше">Інше</option>
+                </select>
+            </div>
+
+            <div id="reg-error" class="hidden text-sm font-semibold px-4 py-3 rounded-xl" style="background-color: #FBE6E3; color: #7A2014; border: 1.5px solid #A03020;">
+                Будь ласка, заповніть усі поля форми перед початком.
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" id="start-game-btn" class="btn-primary">
+                    Розпочати
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Основний контейнер гри (прихований до завершення реєстрації) -->
+    <main id="game-container" class="main-card hidden">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-center mb-3" style="color: #3B2420;">
+            🧠 Піраміда Потреб Маслоу (8 Рівнів)
+        </h1>
+
+        <!-- Розбиття умови на візуальні чіпи зі збереженням точного тексту -->
+        <div class="flex flex-wrap justify-center gap-2 mb-6">
+            <span class="rule-chip">Розподіліть картки з потребами по відповідних рівнях розширеної піраміди за 8 хвилин!</span>
+        </div>
+        
+        <!-- Timer, Attempts and User ID Display -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            <div id="user-display" class="stat-pill text-center">Користувач: Завантаження...</div>
+            <div id="attempts-display" class="stat-pill text-center transition duration-200">Спроби: 3</div>
+            <div id="timer-display" class="stat-pill text-center transition duration-200">⏳ Час: 08:00</div>
+        </div>
+
+        <!-- Індикатор прогресу заповнення піраміди -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5" style="color: #6B4F45;">
+                <span>Прогрес розміщення карток</span>
+                <span id="progress-counter">0 / 16</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="progress-bar-wrapper">
+                <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Зворотний зв'язок та підказки -->
+        <div id="feedback" class="mb-6 p-4 text-center font-semibold hidden">
+            <!-- Тут буде повідомлення про результат -->
+        </div>
+
+        <!-- Основний контейнер: Піраміда та Картки (одноколонкова вузька верстка) -->
+        <div class="flex flex-col gap-6">
+
+            <!-- 1. Піраміда (Drop Zones) -->
+            <div id="pyramid-container" class="workspace-box flex flex-col items-center">
+                <div class="text-lg font-bold mb-4" style="color: #3B2420;">Ієрархія Потреб (8 Рівнів)</div>
+
+                <!-- 8. Трансцендентність (Transcendence) -->
+                <div id="transcendence" data-level="transcendence" class="pyramid-level w-full md:w-3/5">
+                    <span class="level-name">Трансцендентність</span>
+                </div>
+
+                <!-- 7. Самореалізація (Self-Actualization) -->
+                <div id="self-actualization" data-level="self-actualization" class="pyramid-level w-full md:w-4/5">
+                    <span class="level-name">Самореалізація</span>
+                </div>
+
+                <!-- 6. Естетичні (Aesthetic) -->
+                <div id="aesthetic" data-level="aesthetic" class="pyramid-level w-full md:w-5/6">
+                    <span class="level-name">Естетичні</span>
+                </div>
+
+                <!-- 5. Пізнавальні (Cognitive) -->
+                <div id="cognitive" data-level="cognitive" class="pyramid-level w-full md:w-11/12">
+                    <span class="level-name">Пізнавальні</span>
+                </div>
+
+                <!-- 4. Повага/Визнання (Esteem) -->
+                <div id="esteem" data-level="esteem" class="pyramid-level w-full">
+                    <span class="level-name">Повага / Визнання</span>
+                </div>
+
+                <!-- 3. Соціальні/Приналежність (Love and Belonging) -->
+                <div id="belonging" data-level="belonging" class="pyramid-level w-full">
+                    <span class="level-name">Соціальні / Приналежність</span>
+                </div>
+
+                <!-- 2. Безпека (Safety) -->
+                <div id="safety" data-level="safety" class="pyramid-level w-full">
+                    <span class="level-name">Безпека</span>
+                </div>
+
+                <!-- 1. Фізіологічні (Physiological) -->
+                <div id="physiological" data-level="physiological" class="pyramid-level w-full">
+                    <span class="level-name">Фізіологічні</span>
+                </div>
+
+            </div>
+
+            <!-- 2. Список Карток (Clickable Items) -->
+            <div class="workspace-box">
+                <div class="text-lg font-bold mb-4 text-center" style="color: #3B2420;">Картки Потреб (16 шт.)</div>
+                <div id="needs-list" class="grid grid-cols-1 gap-3">
+                    <!-- Картки будуть додані JavaScript-ом -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки та Результат -->
+        <div class="mt-7 flex flex-col gap-3">
+            <button id="check-button" class="btn-primary">
+                Перевірити відповіді
+            </button>
+            <button id="reset-button" class="btn-secondary">
+                Нове завдання / Скинути
+            </button>
+        </div>
+        
+        <!-- Історія результатів -->
+        <div class="mt-7 pt-5" style="border-top: 1px solid #DCC8B0;">
+            <h3 class="text-lg font-bold mb-3 text-center" style="color: #3B2420;"><span id="leaderboard-title">Ваші Кращі Результати (Топ-5)</span></h3>
+            <div id="leaderboard" class="p-4 rounded-2xl text-sm" style="background-color: #F4EAE0; border: 1px solid #DCC8B0; color: #3B2420;">
+                Завантаження...
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Підвал із зазначенням авторства -->
+    <footer class="app-footer">
+        <hr class="footer-divider">
+        <p class="footer-text">Автор: Володимир Неумитий+Gemini</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, getDocs, doc, getDoc, setDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // setLogLevel('debug'); // Для налагодження
+
+        // --- Глобальні змінні Firebase та гри ---
+        let db, auth;
+        let userId = 'anon';
+        let userName = ''; // Ім'я та прізвище користувача
+        let userSchool = '';
+        let userGrade = '';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig = {};
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            }
+        } catch (e) {
+            console.warn("Не вдалося розпарсити конфігурацію:", e);
+            firebaseConfig = {};
+        }
+        let sessionResults = []; // Локальний кеш результатів поточної сесії
+        let roundEvaluated = false; // Фіксація того, чи поточний раунд уже зараховано у спроби
+
+        // --- Глобальні змінні Таймера ---
+        let timerInterval;
+        const MAX_TIME_SECONDS = 8 * 60;
+        let timeRemaining = MAX_TIME_SECONDS;
+        let isTimerRunning = false;
+        let startTime;
+
+        // --- Змінні для вправи та спроб ---
+        let currentNeedsData = [];
+        const NEEDS_PER_LEVEL = 2;
+        const TOTAL_NEEDS = 16;
+        let placedNeeds = {};
+        let selectedCardId = null;
+        const MAX_ATTEMPTS = 3;
+        let attemptsLeft = MAX_ATTEMPTS;
+
+        // --- DOM Елементи ---
+        const needsList = document.getElementById('needs-list');
+        const pyramidLevels = document.querySelectorAll('.pyramid-level');
+        const checkButton = document.getElementById('check-button');
+        const resetButton = document.getElementById('reset-button');
+        const feedbackDiv = document.getElementById('feedback');
+        const timerDisplay = document.getElementById('timer-display');
+        const userDisplay = document.getElementById('user-display');
+        const attemptsDisplay = document.getElementById('attempts-display');
+        const leaderboardDiv = document.getElementById('leaderboard');
+        const leaderboardTitle = document.getElementById('leaderboard-title');
+
+        // --- Масив усіх можливих потреб (для різноманітності) ---
+        const allNeedsData = [
+            // 1. Фізіологічні (Physiological)
+            { id: 1, text: "Їжа, вода та житло", correctLevel: "physiological" },
+            { id: 2, text: "Здоровий сон і відпочинок", correctLevel: "physiological" },
+            { id: 3, text: "Одяг та тепло", correctLevel: "physiological" },
+            { id: 4, text: "Потреба у фізичному здоров'ї", correctLevel: "physiological" },
+
+            // 2. Безпека (Safety)
+            { id: 5, text: "Захищеність від насилля та злочинності", correctLevel: "safety" },
+            { id: 6, text: "Стабільна робота та дохід", correctLevel: "safety" },
+            { id: 7, text: "Медичне страхування та допомога", correctLevel: "safety" },
+            { id: 8, text: "Порядок і закон у суспільстві", correctLevel: "safety" },
+
+            // 3. Соціальні/Приналежність (Love and Belonging)
+            { id: 9, text: "Належність до дружньої групи або спільноти", correctLevel: "belonging" },
+            { id: 10, text: "Тепле спілкування з родиною та друзями", correctLevel: "belonging" },
+            { id: 11, text: "Любов, дружба та прийняття", correctLevel: "belonging" },
+            { id: 12, text: "Відчуття, що тебе цінують", correctLevel: "belonging" },
+
+            // 4. Повага/Визнання (Esteem)
+            { id: 13, text: "Повага з боку колег та однолітків", correctLevel: "esteem" },
+            { id: 14, text: "Отримання освіти/диплома", correctLevel: "esteem" },
+            { id: 15, text: "Впевненість у собі та своїх силах", correctLevel: "esteem" },
+            { id: 16, text: "Визнання досягнень у професії", correctLevel: "esteem" },
+
+            // 5. Пізнавальні (Cognitive)
+            { id: 17, text: "Бажання знати та розуміти (допитливість)", correctLevel: "cognitive" },
+            { id: 18, text: "Дослідження та вивчення нового матеріалу", correctLevel: "cognitive" },
+            { id: 19, text: "Потреба у сенсі та логіці", correctLevel: "cognitive" },
+            { id: 20, text: "Вирішення складних інтелектуальних завдань", correctLevel: "cognitive" },
+
+            // 6. Естетичні (Aesthetic)
+            { id: 21, text: "Потреба у красі, симетрії та формі", correctLevel: "aesthetic" },
+            { id: 22, text: "Оцінка мистецтва та природи", correctLevel: "aesthetic" },
+            { id: 23, text: "Прагнення до гармонійного оточення", correctLevel: "aesthetic" },
+            { id: 24, text: "Потреба в естетичному задоволенні", correctLevel: "aesthetic" },
+
+            // 7. Самореалізація (Self-Actualization)
+            { id: 25, text: "Написання віршів або музики", correctLevel: "self-actualization" },
+            { id: 26, text: "Повне розкриття свого потенціалу", correctLevel: "self-actualization" },
+            { id: 27, text: "Творчість і моральне зростання", correctLevel: "self-actualization" },
+            { id: 28, text: "Стати тим, ким ти можеш стати", correctLevel: "self-actualization" },
+
+            // 8. Трансцендентність (Transcendence)
+            { id: 29, text: "Допомога іншим у досягненні самореалізації", correctLevel: "transcendence" },
+            { id: 30, text: "Духовні потреби, вихід за межі 'Я'", correctLevel: "transcendence" },
+            { id: 31, text: "Служіння вищій меті, відчуття єдності", correctLevel: "transcendence" },
+            { id: 32, text: "Альтруїзм та жертовність", correctLevel: "transcendence" },
+        ];
+
+        const cardDefaultClasses = 'bg-gray-100 hover:bg-gray-200 text-gray-800 border-gray-400';
+
+        // --- 1. Логіка Firebase, Реєстрації та Профілю ---
+        async function fetchUserName(dbInstance, uid) {
+            const userDocRef = doc(dbInstance, 'artifacts', appId, 'users', uid, 'profile', 'user_data');
+            try {
+                const docSnap = await getDoc(userDocRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    userSchool = data.school || '';
+                    userGrade = data.grade || '';
+                    return data.name || 'Анонім';
+                }
+            } catch (e) {
+                console.error("Помилка отримання імені користувача:", e);
+            }
+            return 'Анонім';
+        }
+
+        async function initializeFirebase() {
+            try {
+                if (Object.keys(firebaseConfig).length > 0 && firebaseConfig.projectId) {
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    userId = auth.currentUser?.uid || crypto.randomUUID();
+                    const fetchedName = await fetchUserName(db, userId);
+                    if (fetchedName && fetchedName !== 'Анонім') {
+                        userName = fetchedName;
+                        userDisplay.innerHTML = `Користувач: <span class="font-bold" style="color: #3B2420;">${userName}</span>`;
+                    } else {
+                        userDisplay.textContent = 'Користувач: Завантаження...';
+                    }
+                    await fetchLeaderboard();
+                } else {
+                    userId = 'local-' + Math.random().toString(36).substring(2, 10);
+                    userDisplay.textContent = 'Користувач: Локальний режим';
+                    await fetchLeaderboard();
+                }
+            } catch (e) {
+                console.error("Firebase initialization failed:", e);
+                userDisplay.textContent = 'Помилка Firebase';
+                await fetchLeaderboard();
+            }
+        }
+
+        async function saveResult(score, timeTakenSeconds) {
+            const entry = {
+                name: userName || 'Анонім',
+                school: userSchool || '',
+                grade: userGrade || '',
+                score: Number(score) || 0,
+                time: Number(timeTakenSeconds) || 0,
+                timestamp: new Date().toISOString()
+            };
+
+            sessionResults.push(entry);
+
+            if (!db || !userId) {
+                await fetchLeaderboard();
+                return;
+            }
+
+            const resultsRef = collection(db, 'artifacts', appId, 'users', userId, 'maslow_results');
+
+            try {
+                await addDoc(resultsRef, entry);
+            } catch (e) {
+                console.error("Error saving result:", e);
+                showFeedback("Помилка при збереженні результату.", 'bg-red-100 text-red-800');
+            }
+
+            await fetchLeaderboard();
+        }
+        
+        async function fetchLeaderboard() {
+            let results = [...sessionResults];
+
+            if (db && userId) {
+                const resultsRef = collection(db, 'artifacts', appId, 'users', userId, 'maslow_results');
+                const q = query(resultsRef);
+
+                try {
+                    const querySnapshot = await getDocs(q);
+                    const cloudResults = [];
+                    querySnapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        if (data) {
+                            cloudResults.push({
+                                name: data.name || 'Анонім',
+                                score: Number(data.score) || 0,
+                                time: Number(data.time) || 0,
+                                timestamp: data.timestamp || ''
+                            });
+                        }
+                    });
+                    if (cloudResults.length > 0) {
+                        results = cloudResults;
+                        sessionResults = [...cloudResults];
+                    }
+                } catch (e) {
+                    console.error("Error fetching leaderboard:", e);
+                }
+            }
+
+            const sortedResults = results.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return a.time - b.time;
+            }).slice(0, 5);
+
+            leaderboardTitle.textContent = `Ваші Кращі Результати (Топ-5)`;
+            let html = '<ul class="space-y-1.5">';
+            if (sortedResults.length === 0) {
+                html = '<p style="color: #6B4F45;">У вас поки немає результатів.</p>';
+            } else {
+                sortedResults.forEach((data, index) => {
+                    const timeDisplay = formatTime(data.time);
+                    const name = data.name || 'Анонім';
+                    html += `<li style="color: ${index === 0 ? '#A0522D' : '#3B2420'}; font-weight: ${index === 0 ? '700' : '500'};">
+                        ${index + 1}. ${name}: ${data.score}/${TOTAL_NEEDS} правильних, час: ${timeDisplay}
+                    </li>`;
+                });
+                html += '</ul>';
+            }
+            leaderboardDiv.innerHTML = html;
+        }
+
+        // --- 2. Логіка Таймера ---
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (isTimerRunning) clearInterval(timerInterval);
+            
+            timeRemaining = MAX_TIME_SECONDS;
+            timerDisplay.textContent = `⏳ Час: ${formatTime(timeRemaining)}`;
+            timerDisplay.classList.remove('bg-red-400', 'text-white', 'animate-pulse-slow');
+            
+            startTime = Date.now();
+            isTimerRunning = true;
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                timerDisplay.textContent = `⏳ Час: ${formatTime(timeRemaining)}`;
+
+                if (timeRemaining <= 60) {
+                    timerDisplay.classList.add('bg-red-400', 'text-white', 'animate-pulse-slow');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    checkAnswers(true); 
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+        }
+
+        // --- 3. Логіка Різноманітності Питань ---
+        function selectRandomNeeds() {
+            currentNeedsData = [];
+            const needsByLevel = {};
+            
+            allNeedsData.forEach(need => {
+                if (!needsByLevel[need.correctLevel]) {
+                    needsByLevel[need.correctLevel] = [];
+                }
+                needsByLevel[need.correctLevel].push(need);
+            });
+
+            Object.keys(needsByLevel).forEach(level => {
+                const shuffled = needsByLevel[level].sort(() => 0.5 - Math.random());
+                currentNeedsData.push(...shuffled.slice(0, NEEDS_PER_LEVEL));
+            });
+            
+            currentNeedsData.sort(() => 0.5 - Math.random());
+        }
+
+        // --- 4. Логіка Розміщення Карток (Click-to-Place) ---
+        function renderNeeds() {
+            needsList.innerHTML = '';
+            
+            pyramidLevels.forEach(level => {
+                Array.from(level.children).forEach(child => {
+                    if (child.classList.contains('need-card')) {
+                         child.remove();
+                    }
+                });
+            });
+
+            currentNeedsData.forEach(need => {
+                const card = document.createElement('div');
+                card.id = `card-${need.id}`;
+                card.dataset.id = need.id;
+                card.dataset.level = need.correctLevel;
+                
+                card.classList.add('need-card', 'p-3', 'rounded-lg', 'font-medium', 'text-sm', 'text-center', 'border-b-4', ...cardDefaultClasses.split(' '));
+                card.textContent = need.text;
+                card.onclick = handleCardClick;
+                
+                if (placedNeeds[need.id]) {
+                    const levelElement = document.getElementById(placedNeeds[need.id]);
+                    if (levelElement) {
+                        card.classList.add('placed', 'shadow-md');
+                        card.classList.remove(...cardDefaultClasses.split(' ').filter(cls => cls.startsWith('hover:')));
+                        card.onclick = handlePlacedCardClick; 
+                        levelElement.appendChild(card);
+                    } else {
+                        needsList.appendChild(card);
+                        delete placedNeeds[need.id];
+                    }
+                } else {
+                    needsList.appendChild(card);
+                }
+            });
+
+            updateProgressBar();
+        }
+        
+        function handleCardClick(event) {
+            if (attemptsLeft <= 0 || checkButton.disabled || roundEvaluated) return; 
+            if (!isTimerRunning) startTimer(); 
+
+            const card = event.target;
+            const cardId = parseInt(card.dataset.id);
+
+            if (selectedCardId) {
+                const prevCard = document.getElementById(`card-${selectedCardId}`);
+                if (prevCard) {
+                    prevCard.classList.remove('ring-4', 'ring-offset-2', 'ring-indigo-500', 'z-10');
+                }
+            }
+
+            if (selectedCardId === cardId) {
+                selectedCardId = null;
+                showFeedback('Розміщення скасовано.', 'bg-gray-100 text-gray-800');
+            } else {
+                selectedCardId = cardId;
+                card.classList.add('ring-4', 'ring-offset-2', 'ring-indigo-500', 'z-10');
+                showFeedback('Оберіть рівень піраміди для розміщення картки.', 'bg-indigo-100 text-indigo-800');
+            }
+        }
+
+        function handlePlacedCardClick(event) {
+            if (attemptsLeft <= 0 || checkButton.disabled || roundEvaluated) return;
+            
+            const card = event.target;
+            const cardId = parseInt(card.dataset.id);
+
+            delete placedNeeds[cardId];
+            selectedCardId = null;
+            
+            resetVisuals(false); 
+            showFeedback('Картку повернуто до списку.', 'bg-gray-100 text-gray-800');
+            renderNeeds();
+            event.stopPropagation(); 
+        }
+
+        function handleLevelClick(event) {
+            if (attemptsLeft <= 0 || checkButton.disabled || roundEvaluated) return; 
+            if (!selectedCardId) {
+                showFeedback('Спочатку оберіть картку з потреб.', 'bg-red-100 text-red-800');
+                return;
+            }
+
+            let targetLevel = event.target;
+            while (targetLevel && !targetLevel.classList.contains('pyramid-level')) {
+                targetLevel = targetLevel.parentElement;
+            }
+
+            if (!targetLevel) return;
+
+            const levelId = targetLevel.id;
+            placedNeeds[selectedCardId] = levelId;
+            
+            selectedCardId = null;
+            resetVisuals(false); 
+            renderNeeds();
+            showFeedback('Картка успішно розміщена! Продовжуйте.', 'bg-green-100 text-green-800');
+        }
+
+        pyramidLevels.forEach(level => {
+            level.onclick = handleLevelClick;
+        });
+
+        // --- 5. Логіка Перевірки ---
+        checkButton.onclick = () => checkAnswers(false);
+        
+        function checkAnswers(isTimeUp) {
+            if (attemptsLeft <= 0) {
+                stopTimer();
+                checkButton.disabled = true;
+                resetButton.disabled = true;
+                showFeedback(`Ваші спроби вичерпано. Ви зіграли ${MAX_ATTEMPTS} раундів. Натисніть кнопку "Preview", щоб перезавантажити сесію, і почати знову.`, 'bg-red-400 text-white border-2 border-red-600');
+                return;
+            }
+
+            if (roundEvaluated && !isTimeUp) {
+                showFeedback('Цей раунд уже перевірено. Натисніть "Нове завдання / Скинути", щоб використати наступну спробу.', 'bg-yellow-100 text-yellow-800');
+                return;
+            }
+
+            stopTimer(); 
+            checkButton.disabled = true;
+
+            let correctCount = 0;
+            const totalNeeds = currentNeedsData.length;
+            let totalPlaced = Object.keys(placedNeeds).length;
+
+            if (!isTimeUp && totalPlaced < totalNeeds) {
+                startTimer(); 
+                checkButton.disabled = false;
+                showFeedback(`Залишилося ${totalNeeds - totalPlaced} карток у списку. Розмістіть усі картки перед перевіркою!`, 'bg-yellow-100 text-yellow-800');
+                return;
+            }
+
+            // Фіксуємо використання спроби один раз за раунд
+            roundEvaluated = true;
+            attemptsLeft = Math.max(0, attemptsLeft - 1);
+            attemptsDisplay.textContent = `Спроби: ${attemptsLeft}`;
+
+            const elapsedMs = startTime ? (Date.now() - startTime) : 0;
+            const timeTakenSeconds = isTimeUp
+                ? MAX_TIME_SECONDS
+                : Math.min(Math.max(0, Math.ceil(elapsedMs / 1000)), MAX_TIME_SECONDS);
+
+            let allCorrect = true;
+            resetVisuals(false);
+
+            currentNeedsData.forEach(need => {
+                const cardElement = document.getElementById(`card-${need.id}`);
+                const placedLevelId = placedNeeds[need.id];
+                const isCorrect = placedLevelId === need.correctLevel;
+
+                if (cardElement) {
+                    cardElement.classList.remove(...cardDefaultClasses.split(' ')); 
+                    if (isCorrect) {
+                        cardElement.classList.add('correct', 'shadow-lg');
+                        correctCount++;
+                    } else {
+                        cardElement.classList.add('incorrect', 'shadow-lg');
+                        allCorrect = false;
+                    }
+                    cardElement.onclick = handlePlacedCardClick; 
+                }
+            });
+
+            saveResult(correctCount, timeTakenSeconds);
+
+            if (allCorrect) {
+                showFeedback(`🏆 Чудово! Ви розмістили всі ${totalNeeds} потреб правильно за ${formatTime(timeTakenSeconds)}!`, 'bg-lime-200 text-lime-800 border-2 border-lime-600');
+            } else {
+                showFeedback(`✅ ${correctCount} з ${totalNeeds} потреб розміщено правильно. Витрачено часу: ${formatTime(timeTakenSeconds)}. Червоним виділені помилки.`, 'bg-orange-100 text-orange-800 border-2 border-orange-600');
+            }
+            
+            // Фінальна перевірка після використання спроби
+            if (attemptsLeft === 0) {
+                stopTimer();
+                resetButton.disabled = true;
+                checkButton.disabled = true;
+                showFeedback(`Ваші спроби вичерпано. Ви зіграли ${MAX_ATTEMPTS} раундів. Натисніть кнопку "Preview", щоб перезавантажити сесію, і почати знову.`, 'bg-red-400 text-white border-2 border-red-600');
+            } else {
+                checkButton.disabled = false;
+            }
+        }
+
+        // --- 6. Логіка Скидання ---
+        resetButton.onclick = resetExercise;
+
+        function resetExercise() {
+            if (attemptsLeft <= 0) {
+                resetButton.disabled = true;
+                checkButton.disabled = true;
+                showFeedback(`Спроби вичерпано. Натисніть кнопку "Preview", щоб перезавантажити сесію, і почати знову.`, 'bg-red-400 text-white border-2 border-red-600');
+                return;
+            }
+            
+            placedNeeds = {};
+            selectedCardId = null;
+            roundEvaluated = false;
+            checkButton.disabled = false;
+            stopTimer();
+            selectRandomNeeds(); 
+            resetVisuals(true);
+            renderNeeds();
+            startTimer(); 
+            showFeedback('Вправу скинуто. Почато новий раунд! Час пішов.', 'bg-gray-100 text-gray-800');
+        }
+        
+        // --- 7. Допоміжні функції ---
+
+        function resetVisuals(clearFeedback = true) {
+            if (clearFeedback) {
+                feedbackDiv.classList.add('hidden');
+            }
+            
+            currentNeedsData.forEach(need => {
+                const cardElement = document.getElementById(`card-${need.id}`);
+                if (cardElement) {
+                    cardElement.classList.remove('correct', 'incorrect', 'shadow-lg');
+                    cardElement.classList.remove('ring-4', 'ring-offset-2', 'ring-indigo-500', 'z-10');
+                    
+                    cardElement.classList.add(...cardDefaultClasses.split(' ')); 
+                }
+            });
+
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const placedCount = Object.keys(placedNeeds).length;
+            const safeCount = Math.min(placedCount, TOTAL_NEEDS);
+            const percentage = Math.round((safeCount / TOTAL_NEEDS) * 100);
+            const progressFill = document.getElementById('progress-fill');
+            const progressCounter = document.getElementById('progress-counter');
+            const progressBarWrapper = document.getElementById('progress-bar-wrapper');
+
+            if (progressFill) {
+                progressFill.style.width = `${percentage}%`;
+            }
+            if (progressCounter) {
+                progressCounter.textContent = `${safeCount} / ${TOTAL_NEEDS}`;
+            }
+            if (progressBarWrapper) {
+                progressBarWrapper.setAttribute('aria-valuenow', String(safeCount));
+            }
+        }
+        
+        function showFeedback(message, className) {
+            feedbackDiv.textContent = message;
+            feedbackDiv.className = `mt-6 p-4 text-center text-lg font-semibold rounded-xl ${className}`;
+            feedbackDiv.classList.remove('hidden');
+        }
+
+        // Обробка форми реєстрації
+        const registrationForm = document.getElementById('registration-form');
+        const registrationScreen = document.getElementById('registration-screen');
+        const gameContainer = document.getElementById('game-container');
+        const regError = document.getElementById('reg-error');
+
+        if (registrationForm) {
+            registrationForm.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                const fullnameInput = document.getElementById('reg-fullname');
+                const schoolInput = document.getElementById('reg-school');
+                const gradeInput = document.getElementById('reg-grade');
+
+                const fullname = fullnameInput ? fullnameInput.value.trim() : '';
+                const school = schoolInput ? schoolInput.value.trim() : '';
+                const grade = gradeInput ? gradeInput.value.trim() : '';
+
+                if (!fullname || !school || !grade) {
+                    if (regError) {
+                        regError.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (regError) {
+                    regError.classList.add('hidden');
+                }
+
+                userName = fullname;
+                userSchool = school;
+                userGrade = grade;
+
+                if (db && userId) {
+                    try {
+                        const userDocRef = doc(db, 'artifacts', appId, 'users', userId, 'profile', 'user_data');
+                        await setDoc(userDocRef, {
+                            name: userName,
+                            school: userSchool,
+                            grade: userGrade
+                        }, { merge: true });
+                    } catch (e) {
+                        console.error("Помилка збереження даних реєстрації:", e);
+                    }
+                }
+
+                userDisplay.innerHTML = `Користувач: <span class="font-bold" style="color: #3B2420;">${userName}</span>`;
+
+                if (registrationScreen) {
+                    registrationScreen.classList.add('hidden');
+                }
+                if (gameContainer) {
+                    gameContainer.classList.remove('hidden');
+                }
+
+                attemptsLeft = MAX_ATTEMPTS;
+                roundEvaluated = false;
+                attemptsDisplay.textContent = `Спроби: ${attemptsLeft}`;
+                placedNeeds = {};
+                selectedCardId = null;
+
+                await fetchLeaderboard();
+                selectRandomNeeds();
+                renderNeeds();
+                updateProgressBar();
+                startTimer();
+                showFeedback(`Розпочніть вправу, обравши картку та клікнувши на відповідний рівень піраміди. Вам потрібно розмістити ${TOTAL_NEEDS} карток!`, 'bg-gray-100 text-gray-800');
+            });
+        }
+
+        // Ініціалізація
+        window.onload = async function() {
+            attemptsDisplay.textContent = `Спроби: ${attemptsLeft}`;
+            updateProgressBar();
+            await initializeFirebase();
+            if (userName && userName !== 'Анонім') {
+                if (registrationScreen) {
+                    registrationScreen.classList.add('hidden');
+                }
+                if (gameContainer) {
+                    gameContainer.classList.remove('hidden');
+                }
+                selectRandomNeeds();
+                renderNeeds();
+                updateProgressBar();
+                startTimer();
+                showFeedback(`Розпочніть вправу, обравши картку та клікнувши на відповідний рівень піраміди. Вам потрібно розмістити ${TOTAL_NEEDS} карток!`, 'bg-gray-100 text-gray-800');
+            }
+        };
+
+    </script>
+</body>
+</html>
