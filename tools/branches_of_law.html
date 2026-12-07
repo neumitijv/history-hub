@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Галузі Права — Симулятор</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #F3ECE5;
+    --bg-2: #EADBC8;
+    --card: #FBF6F0;
+    --field: #FFFDFA;
+    --border: #DCC8B0;
+    --accent: #A0522D;
+    --accent-hover: #7F3F20;
+    --sand: #C69C6D;
+    --sand-text: #7A5217;
+    --ink: #3B2420;
+    --muted: #6B4F45;
+    --ok: #4F7A33;
+    --ok-text: #2F5220;
+    --bad: #A03020;
+    --bad-text: #8A2515;
+    --radius: 20px;
+    --shadow: 0 10px 30px rgba(59,36,32,0.10), 0 2px 8px rgba(59,36,32,0.06);
+    --ring: 0 0 0 4px rgba(160,82,45,0.22);
+    --font: 'Onest', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(160,82,45,0.55);
+    outline-offset: 2px;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(59,36,32,0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .topbar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1.5px solid rgba(243,236,229,0.55);
+    border-radius: 12px;
+    color: #F3ECE5;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .back-btn:hover { background: rgba(243,236,229,0.12); border-color: #F3ECE5; }
+  .back-btn:active { transform: translateY(1px); }
+  .back-btn:focus-visible { outline-color: #F3ECE5; }
+
+  .wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+    flex: 1 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 24px 0 28px;
+    animation: fadeDown 0.5s ease both;
+  }
+  .header .badge {
+    display: inline-block;
+    background: rgba(160,82,45,0.10);
+    border: 1px solid rgba(160,82,45,0.35);
+    color: var(--accent-hover);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: clamp(30px, 7vw, 44px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .header p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    display: inline-block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(59,36,32,0.05);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 22px;
+    animation: fadeUp 0.4s ease both;
+    box-shadow: var(--shadow);
+  }
+  .card-quiz { padding-bottom: 24px; }
+
+  .card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 22px;
+    color: var(--ink);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    background: var(--field);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--ring);
+  }
+  .form-group input::placeholder { color: var(--muted); opacity: 0.65; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    border: none;
+    outline: none;
+    letter-spacing: 0.2px;
+  }
+  .btn:focus-visible, .next-btn:focus-visible, .option-btn:focus-visible {
+    outline: 3px solid rgba(160,82,45,0.55);
+    outline-offset: 3px;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #B05F3A 0%, var(--accent) 100%);
+    color: #fff;
+    width: 100%;
+    box-shadow: 0 6px 16px rgba(160,82,45,0.30);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #96502F 0%, var(--accent-hover) 100%); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(127,63,32,0.35); }
+  .btn-primary:active { transform: translateY(0); box-shadow: 0 3px 8px rgba(127,63,32,0.30); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-spaced { margin-top: 24px; }
+
+  .error-msg {
+    color: var(--bad);
+    font-size: 15px;
+    font-weight: 500;
+    margin-top: 12px;
+    text-align: center;
+    min-height: 22px;
+  }
+
+  /* ATTEMPTS INFO */
+  .attempts-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    padding: 12px 16px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-size: 15px;
+    color: var(--muted);
+    align-items: center;
+  }
+  .attempts-text { margin-left: 4px; font-size: 15px; }
+  .attempt-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+  .attempt-dot.used { background: var(--accent); }
+
+  /* QUIZ */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .progress-wrap { flex: 1; min-width: 160px; }
+  .progress-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #E8D9C5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sand), var(--accent));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .timer {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 64px;
+    text-align: center;
+    padding: 6px 14px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warn { color: var(--sand-text); border-color: var(--sand); }
+  .timer.danger { color: var(--bad); border-color: var(--bad); }
+
+  .question-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-hover);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .branch-tag {
+    display: inline-block;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .question-text {
+    font-size: 19px;
+    line-height: 1.55;
+    margin-bottom: 26px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .options-grid { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    min-height: 52px;
+    padding: 14px 18px;
+    background: var(--field);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    line-height: 1.4;
+    position: relative;
+  }
+  @media (hover: hover) {
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #F6E9DC;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(160,82,45,0.14);
+    }
+  }
+  .option-btn:active:not(:disabled) { transform: translateY(0); background: #F0DECB; }
+  .option-btn.correct {
+    border-color: var(--ok);
+    background: rgba(79,122,51,0.12);
+    color: var(--ok-text);
+    font-weight: 700;
+  }
+  .option-btn.wrong {
+    border-color: var(--bad);
+    background: rgba(160,48,32,0.09);
+    color: var(--bad-text);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-msg {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1.55;
+    animation: fadeUp 0.25s ease;
+  }
+  .feedback-msg strong { font-weight: 700; }
+  .feedback-msg.correct-fb { background: rgba(79,122,51,0.10); border: 1px solid rgba(79,122,51,0.35); border-left: 5px solid var(--ok); color: var(--ok-text); }
+  .feedback-msg.wrong-fb { background: rgba(160,48,32,0.07); border: 1px solid rgba(160,48,32,0.30); border-left: 5px solid var(--bad); color: var(--bad-text); }
+
+  .next-btn {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 20px;
+    padding: 14px 24px;
+    background: linear-gradient(180deg, #B05F3A 0%, var(--accent) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 6px 16px rgba(160,82,45,0.30);
+    display: none;
+  }
+  .next-btn:hover { background: linear-gradient(180deg, #96502F 0%, var(--accent-hover) 100%); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(127,63,32,0.35); }
+  .next-btn:active { transform: translateY(0); box-shadow: 0 3px 8px rgba(127,63,32,0.30); }
+
+  /* RESULT */
+  .result-top {
+    text-align: center;
+    padding: 8px 0 12px;
+  }
+  .score-circle {
+    width: 132px; height: 132px;
+    border-radius: 50%;
+    border: 6px solid var(--accent);
+    background: var(--field);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 22px;
+    box-shadow: 0 8px 24px rgba(59,36,32,0.14);
+  }
+  .score-circle .score-num {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .score-circle .score-of {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .result-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .result-class { color: var(--muted); font-size: 16px; }
+  .result-grade {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 12px 0;
+  }
+  .result-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .meta-item {
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+  }
+  .meta-item .meta-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .meta-item .meta-lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .answers-review { margin-top: 28px; }
+  .review-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .review-item {
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    background: var(--field);
+  }
+  .review-item.ok { border-color: rgba(79,122,51,0.45); border-left-color: var(--ok); background: rgba(79,122,51,0.06); }
+  .review-item.bad { border-color: rgba(160,48,32,0.35); border-left-color: var(--bad); background: rgba(160,48,32,0.05); }
+  .review-q { font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+  .review-a { color: var(--muted); }
+  .review-a span.ok-ans { color: var(--ok-text); font-weight: 700; }
+  .review-a span.bad-ans { color: var(--bad-text); text-decoration: line-through; margin-right: 8px; }
+
+  /* BLOCKED */
+  .blocked-card { text-align: center; }
+  .blocked-card .block-icon { font-size: 52px; margin-bottom: 16px; }
+  .blocked-card h2 { font-size: 24px; margin-bottom: 12px; }
+  .blocked-card p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .blocked-card .reset-note { font-size: 15px; margin-top: 4px; }
+  .countdown {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 20px 0;
+    padding: 14px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px 28px;
+    text-align: center;
+  }
+  .footer-line {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 18px;
+  }
+  .site-footer p {
+    font-size: 14px;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .pop { animation: popIn 0.3s ease both; }
+
+  .hidden { display: none !important; }
+
+  /* Branch colors */
+  .branch-const { background: rgba(160,82,45,0.12); color: #7F3F20; }
+  .branch-family { background: rgba(176,95,90,0.14); color: #8A3A35; }
+  .branch-civil { background: rgba(198,156,109,0.25); color: #6B4515; }
+  .branch-labor { background: rgba(79,122,51,0.14); color: #2F5220; }
+  .branch-criminal { background: rgba(160,48,32,0.12); color: #8A2515; }
+  .branch-admin { background: rgba(107,79,69,0.14); color: #4A332B; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .wrapper { padding: 16px 14px 24px; }
+    .card { padding: 24px 18px; border-radius: 18px; }
+    .header { padding: 12px 0 22px; }
+    .result-meta { grid-template-columns: 1fr; gap: 10px; }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      padding: 14px 16px;
+    }
+    .meta-item .meta-lbl { margin-top: 0; }
+    .question-text { font-size: 18px; }
+    .countdown { font-size: 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .btn-primary:hover, .next-btn:hover, .option-btn:hover:not(:disabled) { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="../index.html" class="back-btn">← На головну</a>
+  </div>
+</header>
+<div class="wrapper">
+  <div class="header">
+    <div class="badge">9 клас · Право</div>
+    <h1>Галузі Права</h1>
+    <p><span class="chip">Інтерактивний симулятор правових знань.</span><span class="chip">12 ситуацій — визнач галузь права!</span></p>
+  </div>
+
+  <!-- REGISTRATION SCREEN -->
+  <div id="screen-reg" class="card">
+    <h2>📋 Реєстрація</h2>
+    <div class="form-group">
+      <label>Прізвище та ім'я</label>
+      <input type="text" id="inp-name" placeholder="Наприклад: Коваленко Олексій" maxlength="50" />
+    </div>
+    <div class="form-group">
+      <label>Клас</label>
+      <input type="text" id="inp-class" placeholder="Наприклад: 8-А" maxlength="20" />
+    </div>
+    <div class="form-group">
+      <label>Заклад освіти</label>
+      <input type="text" id="inp-school" placeholder="Наприклад: Ліцей №5" maxlength="100" />
+    </div>
+    <div id="attempts-info" class="attempts-bar" style="display:none">
+      <span>Спроби сьогодні:</span>
+      <span class="attempt-dot" id="dot1"></span>
+      <span class="attempt-dot" id="dot2"></span>
+      <span id="attempts-text" class="attempts-text"></span>
+    </div>
+    <button class="btn btn-primary" id="btn-start">Розпочати ▶</button>
+    <div class="error-msg" id="reg-error"></div>
+  </div>
+
+  <!-- BLOCKED SCREEN -->
+  <div id="screen-blocked" class="card blocked-card hidden">
+    <div class="block-icon">🔒</div>
+    <h2>Ліміт вичерпано</h2>
+    <p>Ти вже пройшов(ла) 2 спроби сьогодні.<br>Повернись завтра, щоб спробувати знову!</p>
+    <div class="countdown" id="countdown-timer"></div>
+    <p class="reset-note">Час до скидання: <strong id="reset-time"></strong></p>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="hidden">
+    <div class="card card-quiz">
+      <div class="quiz-header">
+        <div class="progress-wrap">
+          <div class="progress-label" id="prog-label">Питання 1 з 12</div>
+          <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="timer" id="timer-display">20</div>
+      </div>
+      <div class="question-num" id="q-num">ПИТАННЯ 1</div>
+      <div class="question-text" id="q-text">Текст ситуації</div>
+      <div class="options-grid" id="options-container"></div>
+      <div class="feedback-msg hidden" id="feedback"></div>
+      <button class="next-btn" id="next-btn">Наступне →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result" class="hidden">
+    <div class="card pop">
+      <div class="result-top">
+        <div class="score-circle" id="score-circle">
+          <div class="score-num" id="res-score">0</div>
+          <div class="score-of" id="res-of">з 12</div>
+        </div>
+        <div class="result-name" id="res-name"></div>
+        <div class="result-class" id="res-class"></div>
+        <div class="result-class" id="res-school"></div>
+        <div class="result-grade" id="res-grade"></div>
+      </div>
+      <div class="result-meta">
+        <div class="meta-item">
+          <div class="meta-val" id="res-time">0:00</div>
+          <div class="meta-lbl">Час проходження</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-val" id="res-attempts">1</div>
+          <div class="meta-lbl">Спроба сьогодні</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-val" id="res-correct">0</div>
+          <div class="meta-lbl">Правильних</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-val" id="res-pct">0%</div>
+          <div class="meta-lbl">Результат</div>
+        </div>
+      </div>
+      <div class="answers-review" id="answers-review"></div>
+      <button class="btn btn-primary btn-spaced" id="btn-tryagain">Спробувати знову</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-line"></div>
+  <p>Автор: Володимир Неумитий+Claude</p>
+</footer>
+
+<script>
+// =========== DATA ===========
+const BRANCHES = {
+  const: { name: 'Конституційне право', color: 'branch-const' },
+  family: { name: 'Сімейне право', color: 'branch-family' },
+  civil: { name: 'Цивільне право', color: 'branch-civil' },
+  labor: { name: 'Трудове право', color: 'branch-labor' },
+  criminal: { name: 'Кримінальне право', color: 'branch-criminal' },
+  admin: { name: 'Адміністративне право', color: 'branch-admin' }
+};
+
+const ALL_QUESTIONS = [
+
+  // ===== КОНСТИТУЦІЙНЕ ПРАВО (10) =====
+  {
+    branch: 'const',
+    situation: 'Учень 11 класу Микола прийшов на виборчу дільницю разом із батьком, щоб спостерігати за виборами народних депутатів до Верховної Ради.',
+    correct: 'const',
+    explanation: 'Проведення виборів народних депутатів регулюється конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'Журналіст опублікував критичну статтю про рішення місцевої влади. Чиновники вимагали її прибрати, проте журналіст відмовив, посилаючись на Конституцію.',
+    correct: 'const',
+    explanation: 'Право на вільне висловлення думок гарантується конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'Активісти зібралися біля міської ради для проведення мирного мітингу проти будівництва заводу поруч із парком.',
+    correct: 'const',
+    explanation: 'Право на мирні зібрання є конституційним правом громадянина.'
+  },
+  {
+    branch: 'const',
+    situation: 'Іванко народився в Україні від батьків-українців. Відразу після народження він автоматично набув певного правового статусу щодо держави.',
+    correct: 'const',
+    explanation: 'Набуття правового зв\u0027язку особи з державою за народженням регулюється конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'Мешканці міста прийшли на дільницю, щоб шляхом голосування обрати главу держави на новий строк.',
+    correct: 'const',
+    explanation: 'Порядок обрання Президента України визначається конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'Громадянин звернувся до безоплатного адвоката, бо не мав коштів на захист у суді.',
+    correct: 'const',
+    explanation: 'Право на правову допомогу та захист у суді гарантується конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'На державному заході всі присутні встали, коли залунала урочиста музика — офіційний музичний символ країни.',
+    correct: 'const',
+    explanation: 'Обов\u0027язок шанувати державні символи закріплено в конституційному праві.'
+  },
+  {
+    branch: 'const',
+    situation: 'Житель міста подав заяву до місцевої ради з пропозицією щодо благоустрою двору, реалізуючи своє право брати участь у вирішенні місцевих питань.',
+    correct: 'const',
+    explanation: 'Право на участь в управлінні державними справами є конституційним правом.'
+  },
+  {
+    branch: 'const',
+    situation: 'Суд відмовився застосовувати наказ чиновника, бо той суперечив нормам основного закону держави.',
+    correct: 'const',
+    explanation: 'Принцип верховенства права в діяльності державних органів — основа конституційного права.'
+  },
+  {
+    branch: 'const',
+    situation: 'Олег отримав повістку і вирушив до військкомату виконати свій обов\u0027язок перед державою щодо захисту її незалежності.',
+    correct: 'const',
+    explanation: 'Обов\u0027язок захищати державну незалежність та територіальну цілісність закріплений у конституційному праві.'
+  },
+
+  // ===== СІМЕЙНЕ ПРАВО (10) =====
+  {
+    branch: 'family',
+    situation: 'Після розлучення батьків Аня та її брат мають жити разом із мамою. Суд вирішував, з ким із батьків залишаться діти.',
+    correct: 'family',
+    explanation: 'Визначення місця проживання дітей після розлучення регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Батько не надає фінансової допомоги на виховання 8-річного Дениса після розлучення. Мама звернулася до суду з вимогою зобов\u0027язати його щомісяця перераховувати кошти на дитину.',
+    correct: 'family',
+    explanation: 'Фінансове утримання дитини одним із батьків регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Подружжя, яке не має власних дітей, вирішило взяти під опіку 5-річну дівчинку, що залишилась без батьків, і стати для неї повноцінною родиною.',
+    correct: 'family',
+    explanation: 'Прийняття дитини в родину та набуття прав і обов\u0027язків батьків регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Молода пара вирішила офіційно оформити свої стосунки та разом звернулася до відповідного державного органу.',
+    correct: 'family',
+    explanation: 'Офіційне оформлення шлюбних відносин регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Маленька Соломія хотіла знати, хто є її біологічними батьками. Вона має на це законне право.',
+    correct: 'family',
+    explanation: 'Право дитини знати своє походження закріплено в сімейному праві.'
+  },
+  {
+    branch: 'family',
+    situation: 'Під час судового засідання щодо місця навчання дитини суддя окремо запитав думку самої дитини перед ухваленням рішення.',
+    correct: 'family',
+    explanation: 'Право дитини бути почутою під час прийняття рішень, що стосуються її життя, закріплено в сімейному праві.'
+  },
+  {
+    branch: 'family',
+    situation: 'Батьки новонародженого хлопчика прийшли до органу реєстрації актів цивільного стану, щоб дати дитині офіційне ім\u0027я.',
+    correct: 'family',
+    explanation: 'Право дитини мати ім\u0027я та його реєстрація регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Сусіди повідомили органи опіки, що батьки систематично ображають та б\u0027ють своїх дітей. Розпочато перевірку.',
+    correct: 'family',
+    explanation: 'Захист дитини від жорстокого поводження в родині регулюється сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Бабуся та дідусь, яким не дозволяли бачитися з онуком після розлучення його батьків, звернулися по захист своїх прав.',
+    correct: 'family',
+    explanation: 'Відносини між членами родини, зокрема право на спілкування, регулюються сімейним правом.'
+  },
+  {
+    branch: 'family',
+    situation: 'Мама та тато уклали між собою письмову домовленість про те, як разом виховуватимуть дитину після розлучення та як ділитимуть витрати на неї.',
+    correct: 'family',
+    explanation: 'Угоди між батьками щодо виховання та утримання дитини регулюються сімейним правом.'
+  },
+
+  // ===== ЦИВІЛЬНЕ ПРАВО (10) =====
+  {
+    branch: 'civil',
+    situation: 'Учениця Оксана придбала у магазині новий смартфон, підписавши чек і отримавши гарантійний талон.',
+    correct: 'civil',
+    explanation: 'Купівля товару в магазині є договором купівлі-продажу, що регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Після смерті дідуся родина звернулася до нотаріуса щодо переоформлення його квартири та автомобіля на спадкоємців.',
+    correct: 'civil',
+    explanation: 'Передача майна після смерті власника регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Сашко випадково розбив вікно сусіда м\u0027ячем, і тепер його батьки мають відшкодувати вартість ремонту.',
+    correct: 'civil',
+    explanation: 'Відшкодування збитків за пошкоджене майно регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Два товариші домовились: один передає велосипед іншому на тиждень за певну грошову плату, після чого той повертає його назад.',
+    correct: 'civil',
+    explanation: 'Тимчасове користування чужим майном за плату регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'В інтернеті написали неправдиву інформацію про директора школи, і він звернувся до суду з вимогою спростувати її та відшкодувати моральну шкоду.',
+    correct: 'civil',
+    explanation: 'Захист честі та гідності від поширення неправдивої інформації регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Дідусь склав у нотаріуса документ, у якому розписав, кому і що дістанеться з його майна після смерті.',
+    correct: 'civil',
+    explanation: 'Складання заповіту регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Андрій придбав квиток на концерт улюбленого гурту через інтернет-магазин.',
+    correct: 'civil',
+    explanation: 'Придбання квитка є договором про надання послуги, що регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Марина взяла у спортивному клубі ролики на прогулянку, заплативши за кілька годин користування.',
+    correct: 'civil',
+    explanation: 'Тимчасове користування майном за плату регулюється цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Власник квартири та новий мешканець підписали документ, за яким один надає житло, а інший щомісяця платить за проживання.',
+    correct: 'civil',
+    explanation: 'Відносини між власником та наймачем житла регулюються цивільним правом.'
+  },
+  {
+    branch: 'civil',
+    situation: 'Після ремонту сусід повернув Олені книги, але кілька з них були пошкоджені. Вона вимагає відшкодування.',
+    correct: 'civil',
+    explanation: 'Захист права власності та відшкодування шкоди за пошкоджені речі регулюється цивільним правом.'
+  },
+
+  // ===== ТРУДОВЕ ПРАВО (10) =====
+  {
+    branch: 'labor',
+    situation: 'Тетяна влаштувалась на нову роботу. Вона підписала документ, у якому зазначено її посаду, зарплату і робочий графік.',
+    correct: 'labor',
+    explanation: 'Оформлення відносин між працівником і роботодавцем регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Роботодавець затримав виплату зарплати на два тижні. Обурені працівники вирішили об\u0027єднатися та захистити свої права.',
+    correct: 'labor',
+    explanation: 'Своєчасна виплата зарплати та право об\u0027єднуватися для захисту інтересів регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: '15-річний Богдан влаштувався на літню підробітку. Його робочий день не може тривати стільки ж, скільки у дорослих працівників.',
+    correct: 'labor',
+    explanation: 'Особливі умови праці для неповнолітніх регулюються трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Після кількох місяців роботи Олена звернулась до керівника з проханням надати їй 24 дні відпочинку зі збереженням зарплати.',
+    correct: 'labor',
+    explanation: 'Право на щорічну оплачувану відпустку регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Директор фірми звільнив працівника без законної підстави та попередження, і той звернувся по захист своїх прав.',
+    correct: 'labor',
+    explanation: 'Захист від незаконного звільнення регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'На заводі стався нещасний випадок через відсутність захисного спорядження. Працівники поставили питання про відповідальність керівництва.',
+    correct: 'labor',
+    explanation: 'Забезпечення безпечних умов праці регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Представники колективу та власник підприємства підписали спільний документ про умови праці, зарплату та соціальні гарантії на рік.',
+    correct: 'labor',
+    explanation: 'Укладення колективного договору між власником і персоналом регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Після завершення восьмигодинного робочого дня Василь вимкнув комп\u0027ютер і пішов додому, попри прохання керівника затриматися без доплати.',
+    correct: 'labor',
+    explanation: 'Право на відпочинок після завершення робочої зміни регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Керівник вимагав від бухгалтера виконувати завдання, які не входять до переліку її робочих обов\u0027язків. Вона відмовила.',
+    correct: 'labor',
+    explanation: 'Виконання лише тих обов\u0027язків, що визначені посадовою інструкцією, регулюється трудовим правом.'
+  },
+  {
+    branch: 'labor',
+    situation: 'Вагітна співробітниця отримала відмову в прийнятті на роботу без пояснення причин. Вона вважає це порушенням своїх прав.',
+    correct: 'labor',
+    explanation: 'Заборона дискримінації при прийнятті на роботу регулюється трудовим правом.'
+  },
+
+  // ===== КРИМІНАЛЬНЕ ПРАВО (10) =====
+  {
+    branch: 'criminal',
+    situation: 'Група підлітків вночі вломилася в магазин і вкрала товари. Поліція затримала зловмисників і розпочала розслідування.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за таємне викрадення чужого майна визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'В інтернеті почали поширюватися матеріали, що закликають до насильницького повалення державного ладу. Слідчі затримали осіб, причетних до публікацій.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за заклики до повалення конституційного ладу визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Чоловік напав на перехожого і завдав йому фізичних ушкоджень. Постраждалий звернувся до поліції.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за заподіяння шкоди здоров\u0027ю людини визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Суд розглядає справу 16-річного хлопця, якого звинувачують у скоєнні злочину, та визначає міру відповідальності з урахуванням його віку.',
+    correct: 'criminal',
+    explanation: 'Особливості відповідальності неповнолітніх правопорушників визначаються кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Троє озброєних осіб увірвалися до ювелірного магазину і під погрозою зброї забрали коштовності.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за відкрите заволодіння майном із застосуванням насильства визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Слідчі встановили, що посадова особа під час виконання службових обов\u0027язків катувала затриманих.',
+    correct: 'criminal',
+    explanation: 'Заборона та відповідальність за катування людей закріплена в кримінальному праві.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Розвідка зафіксувала, що громадянин передавав секретні відомості іноземній державі.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за злочини проти національної безпеки держави визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Солдат навмисно обстріляв цивільний будинок на окупованій території. Міжнародні слідчі задокументували цей факт.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за порушення законів і звичаїв війни визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Зловмисник надіслав електронного листа з вимогою перерахувати гроші, погрожуючи опублікувати компрометуючі фото.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за вимагання та погрози визначається кримінальним правом.'
+  },
+  {
+    branch: 'criminal',
+    situation: 'Особа, що керувала автівкою у нетверезому стані, збила пішохода. Постраждалий отримав важкі травми.',
+    correct: 'criminal',
+    explanation: 'Відповідальність за заподіяння тяжкої шкоди здоров\u0027ю через злочинну недбалість визначається кримінальним правом.'
+  },
+
+  // ===== АДМІНІСТРАТИВНЕ ПРАВО (10) =====
+  {
+    branch: 'admin',
+    situation: 'Водій проїхав на червоне світло і був зупинений поліцейським, який склав відповідний протокол.',
+    correct: 'admin',
+    explanation: 'Порушення правил дорожнього руху та відповідальність за них регулюються адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Семикласнику виповнилося 14 років. Він разом із батьками звернувся через портал «Дія», щоб отримати обов\u0027язковий документ, що посвідчує особу.',
+    correct: 'admin',
+    explanation: 'Отримання документів, що посвідчують особу, регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Учень систематично цькував однокласника в школі. Батьки постраждалого звернулися до директора та відповідних органів.',
+    correct: 'admin',
+    explanation: 'Відповідальність за булінг у закладах освіти регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Нова родина переїхала в місто і звернулась до державних органів, щоб офіційно повідомити про своє нове місце проживання.',
+    correct: 'admin',
+    explanation: 'Реєстрація місця проживання регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Пасажир автобуса проїхав без квитка. Контролер зафіксував порушення і склав відповідний протокол.',
+    correct: 'admin',
+    explanation: 'Відповідальність за безквитковий проїзд регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Організатори рок-фестивалю подали заяву до міської ради, щоб отримати дозвіл на проведення масового заходу у парку.',
+    correct: 'admin',
+    explanation: 'Отримання дозволу на проведення масових вуличних заходів регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Молодик голосно лаявся і заважав перехожим біля торгового центру. Патрульні склали на нього протокол.',
+    correct: 'admin',
+    explanation: 'Відповідальність за дрібне хуліганство та порушення громадського порядку регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Підприємець подав заявку на порталі «Дія», щоб отримати довідку про відсутність судимості для оформлення на нову посаду.',
+    correct: 'admin',
+    explanation: 'Отримання державних довідок через відповідні органи регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Поліцейський зупинив перехожого та попросив показати документи, що посвідчують особу.',
+    correct: 'admin',
+    explanation: 'Взаємодія громадян з поліцією під час перевірки документів регулюється адміністративним правом.'
+  },
+  {
+    branch: 'admin',
+    situation: 'Пішохід перетнув дорогу на червоне світло і ледь не потрапив під машину. Патрульний зупинив його і роз\u0027яснив правила.',
+    correct: 'admin',
+    explanation: 'Дотримання правил дорожнього руху пішоходами регулюється адміністративним правом.'
+  }
+
+];
+
+const BRANCH_OPTIONS = ['const','family','civil','labor','criminal','admin'];
+const BRANCH_LABELS = {
+  const: 'Конституційне',
+  family: 'Сімейне',
+  civil: 'Цивільне',
+  labor: 'Трудове',
+  criminal: 'Кримінальне',
+  admin: 'Адміністративне'
+};
+
+// =========== STATE ===========
+let studentName = '';
+let studentClass = '';
+let studentSchool = '';
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answers = [];
+let timerInterval = null;
+let timeLeft = 0;
+let totalTime = 0;
+let quizStartTime = null;
+
+const STORAGE_KEY = 'law_quiz_attempts';
+const MAX_ATTEMPTS = 2;
+const QUESTION_TIME = 25;
+const TOTAL_QUESTIONS = 12;
+
+// =========== STORAGE ===========
+function getStorageData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw);
+  } catch { return {}; }
+}
+
+function saveStorageData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function getAttemptsToday() {
+  const data = getStorageData();
+  const today = todayKey();
+  return data[today] || 0;
+}
+
+function incrementAttempt() {
+  const data = getStorageData();
+  const today = todayKey();
+  data[today] = (data[today] || 0) + 1;
+  // Cleanup old keys
+  Object.keys(data).forEach(k => { if(k !== today) delete data[k]; });
+  saveStorageData(data);
+  return data[today];
+}
+
+// =========== HELPERS ===========
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function pickQuestions() {
+  // Pick 2 random from each of 6 branches = 12 questions total
+  const byBranch = {};
+  BRANCH_OPTIONS.forEach(b => { byBranch[b] = []; });
+  ALL_QUESTIONS.forEach(q => { byBranch[q.branch].push(q); });
+  let picked = [];
+  BRANCH_OPTIONS.forEach(b => {
+    const shuffled = shuffle(byBranch[b]);
+    picked.push(...shuffled.slice(0, 2));
+  });
+  return shuffle(picked);
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function getGrade(correct, total) {
+  const pct = correct/total;
+  if(pct >= 0.9) return { label: '🏆 Відмінно! 12 балів', color: '#10b981' };
+  if(pct >= 0.75) return { label: '👏 Добре! 9–10 балів', color: '#3b82f6' };
+  if(pct >= 0.5) return { label: '📚 Задовільно! 6–7 балів', color: '#f59e0b' };
+  return { label: '😕 Потрібно повторити', color: '#ef4444' };
+}
+
+// =========== UI ===========
+function showScreen(id) {
+  ['screen-reg','screen-blocked','screen-quiz','screen-result'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+function updateAttemptsUI() {
+  const attempts = getAttemptsToday();
+  const info = document.getElementById('attempts-info');
+  const text = document.getElementById('attempts-text');
+  const dot1 = document.getElementById('dot1');
+  const dot2 = document.getElementById('dot2');
+  info.style.display = 'flex';
+  dot1.className = 'attempt-dot' + (attempts >= 1 ? ' used' : '');
+  dot2.className = 'attempt-dot' + (attempts >= 2 ? ' used' : '');
+  const remaining = MAX_ATTEMPTS - attempts;
+  text.textContent = remaining > 0 ? `(залишилось: ${remaining})` : '(вичерпано)';
+}
+
+// =========== START ===========
+function startQuiz() {
+  const name = document.getElementById('inp-name').value.trim();
+  const cls = document.getElementById('inp-class').value.trim();
+  const school = document.getElementById('inp-school').value.trim();
+  const errEl = document.getElementById('reg-error');
+
+  if(!name || name.length < 3) {
+    errEl.textContent = '⚠ Введи своє прізвище та ім\'я (мінімум 3 символи)';
+    return;
+  }
+  if(!cls) {
+    errEl.textContent = '⚠ Вкажи свій клас';
+    return;
+  }
+  if(!school) {
+    errEl.textContent = '⚠ Вкажи свій заклад освіти';
+    return;
+  }
+  errEl.textContent = '';
+
+  const attempts = getAttemptsToday();
+  if(attempts >= MAX_ATTEMPTS) {
+    showBlocked();
+    return;
+  }
+
+  studentName = name;
+  studentClass = cls;
+  studentSchool = school;
+  const attemptNum = incrementAttempt();
+
+  questions = pickQuestions();
+  currentQ = 0;
+  score = 0;
+  answers = [];
+  totalTime = 0;
+  quizStartTime = Date.now();
+
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function showBlocked() {
+  showScreen('screen-blocked');
+  // Countdown to midnight
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24,0,0,0);
+  const diff = Math.floor((midnight - now)/1000);
+  const h = Math.floor(diff/3600);
+  const m = Math.floor((diff%3600)/60);
+  const s = diff%60;
+  document.getElementById('countdown-timer').textContent =
+    `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  document.getElementById('reset-time').textContent = midnight.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+}
+
+// =========== QUIZ ===========
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = (currentQ/TOTAL_QUESTIONS)*100;
+
+  document.getElementById('prog-label').textContent = `Питання ${currentQ+1} з ${TOTAL_QUESTIONS}`;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('q-num').textContent = `ПИТАННЯ ${currentQ+1}`;
+
+  document.getElementById('q-text').textContent = q.situation;
+
+  // Render options
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const shuffledOptions = shuffle(BRANCH_OPTIONS);
+  shuffledOptions.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = BRANCH_LABELS[b];
+    btn.dataset.value = b;
+    btn.onclick = () => selectAnswer(b);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback-msg hidden';
+  document.getElementById('next-btn').style.display = 'none';
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = QUESTION_TIME;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoAnswer();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  el.textContent = timeLeft;
+  el.className = 'timer';
+  if(timeLeft <= 5) el.className = 'timer danger';
+  else if(timeLeft <= 10) el.className = 'timer warn';
+}
+
+function autoAnswer() {
+  // Time's up — mark as wrong
+  const q = questions[currentQ];
+  recordAnswer(null, q.correct, false);
+  disableOptions();
+  showFeedback(false, q.explanation, q.correct);
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function selectAnswer(chosen) {
+  clearInterval(timerInterval);
+  const q = questions[currentQ];
+  const isCorrect = chosen === q.correct;
+  if(isCorrect) score++;
+  recordAnswer(chosen, q.correct, isCorrect);
+  highlightOptions(chosen, q.correct);
+  disableOptions();
+  showFeedback(isCorrect, q.explanation, q.correct);
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function recordAnswer(chosen, correct, isCorrect) {
+  answers.push({
+    question: questions[currentQ].situation,
+    chosen: chosen ? BRANCH_LABELS[chosen] : null,
+    correct: BRANCH_LABELS[correct],
+    isCorrect,
+    branchColor: BRANCHES[questions[currentQ].branch].color
+  });
+}
+
+function highlightOptions(chosen, correct) {
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    if(btn.dataset.value === correct) btn.classList.add('correct');
+    else if(btn.dataset.value === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+}
+
+function disableOptions() {
+  document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+}
+
+function showFeedback(isCorrect, explanation, correct) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback-msg ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = isCorrect
+    ? `✅ <strong>Правильно!</strong> ${explanation}`
+    : `❌ <strong>Неправильно.</strong> Правильна відповідь: <strong>${BRANCH_LABELS[correct]}</strong>. ${explanation}`;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if(currentQ >= TOTAL_QUESTIONS) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+// =========== FINISH ===========
+function finishQuiz() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - quizStartTime)/1000);
+  const attempts = getAttemptsToday();
+  const pct = Math.round(score/TOTAL_QUESTIONS*100);
+  const grade = getGrade(score, TOTAL_QUESTIONS);
+
+  document.getElementById('res-name').textContent = studentName;
+  document.getElementById('res-class').textContent = `Клас: ${studentClass}`;
+  document.getElementById('res-school').textContent = `Заклад освіти: ${studentSchool}`;
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-of').textContent = `з ${TOTAL_QUESTIONS}`;
+  document.getElementById('res-time').textContent = formatTime(elapsed);
+  document.getElementById('res-attempts').textContent = `${attempts} / ${MAX_ATTEMPTS}`;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-pct').textContent = pct+'%';
+
+  const gradeEl = document.getElementById('res-grade');
+  gradeEl.textContent = grade.label;
+  gradeEl.style.color = grade.color;
+
+  // Score circle color
+  const circle = document.getElementById('score-circle');
+  circle.style.borderColor = grade.color;
+  circle.style.boxShadow = `0 0 30px ${grade.color}55`;
+  document.getElementById('res-score').style.color = grade.color;
+
+  // Answers review
+  const review = document.getElementById('answers-review');
+  review.innerHTML = '<div class="review-title">РОЗБІР ВІДПОВІДЕЙ</div>';
+  answers.forEach((a,i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.isCorrect ? 'ok' : 'bad');
+    div.innerHTML = `<div class="review-q">${i+1}. ${a.question.length > 80 ? a.question.slice(0,80)+'…' : a.question}</div>
+    <div class="review-a">
+      ${!a.isCorrect && a.chosen ? `<span class="bad-ans">${a.chosen}</span>` : ''}
+      ${!a.isCorrect && !a.chosen ? '<span class="bad-ans">Час вийшов</span>' : ''}
+      <span class="ok-ans">✓ ${a.correct}</span>
+    </div>`;
+    review.appendChild(div);
+  });
+
+  showScreen('screen-result');
+}
+
+// =========== TRY AGAIN ===========
+function tryAgain() {
+  const attempts = getAttemptsToday();
+  if(attempts >= MAX_ATTEMPTS) {
+    showBlocked();
+    return;
+  }
+  showScreen('screen-reg');
+  updateAttemptsUI();
+  document.getElementById('reg-error').textContent = '';
+}
+
+// =========== INIT ===========
+window.onload = function() {
+  document.getElementById('btn-start').addEventListener('click', startQuiz);
+  document.getElementById('next-btn').addEventListener('click', nextQuestion);
+  document.getElementById('btn-tryagain').addEventListener('click', tryAgain);
+  updateAttemptsUI();
+  const attempts = getAttemptsToday();
+  if(attempts >= MAX_ATTEMPTS) {
+    showBlocked();
+  } else {
+    showScreen('screen-reg');
+  }
+};
+</script>
+</body>
+</html>
