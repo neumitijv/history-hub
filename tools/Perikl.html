@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Гра Padlet Arcade</title>
+  <style>
+    :root {
+      --bar-color: #6f574d;   /* точний колір верхньої стрічки гри (взято зі скриншота) */
+      --btn-color: #4a3525;   /* колір кнопки «На головну» */
+
+      /* Позиції заглушок (відступ від правого краю і ширина) */
+      --top: 10px;
+      --bar-h: 44px;
+      --fs-right: 10px;   --fs-width: 48px;    /* «На весь екран» */
+      --share-right: 110px; --share-width: 200px; /* «Поділитися» */
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bar-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Кнопка «На головну» */
+    .back-btn {
+      position: fixed;
+      top: var(--top);
+      left: 16px;
+      z-index: 9999;
+      box-sizing: border-box;
+      height: var(--bar-h);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      background-color: var(--btn-color);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .back-btn:hover {
+      background-color: var(--btn-color);
+      transform: translateY(-1px);
+    }
+
+    /* Контейнер гри: займає весь видимий екран на будь-якому пристрої */
+    .game-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;   /* запасний варіант */
+      height: 100dvh;  /* враховує адресний рядок на телефонах */
+      overflow: hidden;
+    }
+
+    /* Фрейм трохи вищий за контейнер, щоб сховати порожнє місце знизу */
+    .game-frame {
+      display: block;
+      width: 100%;
+      height: calc(100% + 60px);
+      border: 0;
+    }
+
+    /* Заглушки поверх кнопок у верхньому правому куті */
+    .cover-btn {
+      position: fixed;
+      top: var(--top);
+      height: var(--bar-h);
+      background-color: var(--bar-color);
+      z-index: 9998;
+    }
+    .cover-fullscreen { right: var(--fs-right);    width: var(--fs-width); }     /* «На весь екран» */
+    .cover-share      { right: var(--share-right); width: var(--share-width); }  /* «Поділитися» */
+
+    /* Телефони (орієнтовні значення; потрібен скриншот з телефона для точного підбору) */
+    @media (max-width: 600px) {
+      :root {
+        --top: 6px;
+        --bar-h: 40px;
+        --fs-right: 6px;     --fs-width: 44px;
+        --share-right: 100px; --share-width: 60px;
+      }
+      .back-btn { left: 8px; padding: 0 16px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="../index.html" class="back-btn">← На головну</a>
+
+  <div class="game-wrapper">
+    <iframe
+      class="game-frame"
+      src="https://arcade.padlet.com/game/4jV4V6GRKw?embed=1"
+      title="Помічник Перікла - Padlet Arcade"
+      allowfullscreen
+      loading="lazy">
+    </iframe>
+  </div>
+
+  <div class="cover-btn cover-share"></div>
+  <div class="cover-btn cover-fullscreen"></div>
+
+</body>
+</html>
